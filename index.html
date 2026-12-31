@@ -1,411 +1,522 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="teal">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>DivideCuenta</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Split Check · DivideCuenta</title>
   <style>
     :root {
       --bg: #f4f6f5;
       --card: #ffffff;
-      --text: #0f172a;
+      --text: #14201b;
       --muted: #5c6b64;
       --accent: #0f766e;
-      --accent-dark: #115e59;
       --accent-soft: #e6f4f1;
+      --accent-border: #b7e0d8;
       --border: #dce4e0;
     }
+    :root[data-theme="teal"]   { --accent: #0f766e; --accent-soft: #e6f4f1; --accent-border: #b7e0d8; }
+    :root[data-theme="orange"] { --accent: #ea580c; --accent-soft: #fff7ed; --accent-border: #fed7aa; }
+    :root[data-theme="blue"]   { --accent: #2563eb; --accent-soft: #eff6ff; --accent-border: #bfdbfe; }
+    :root[data-theme="purple"] { --accent: #7c3aed; --accent-soft: #f5f3ff; --accent-border: #ddd6fe; }
+    :root[data-theme="slate"]  { --accent: #334155; --accent-soft: #f1f5f9; --accent-border: #cbd5e1; }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      min-height: 100dvh;
-    }
-
-    input[type=number]::-webkit-inner-spin-button,
-    input[type=number]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type=number] {
-      -moz-appearance: textfield;
-    }
-
-    .app-shell {
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      max-width: 540px;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .progress {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+    .progress > div {
+      height: 100%;
+      background: var(--accent);
+      transition: width .2s ease;
+    }
+    main {
+      flex: 1;
+      padding: 16px;
+      max-width: 640px;
+      width: 100%;
       margin: 0 auto;
-      background-color: var(--bg);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    h2 { margin: 0 0 6px; font-size: 20px; }
+    p { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+    button, .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .soft {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    input, select {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--text);
     }
 
-    /* Swipe to delete */
+    /* Swipe-to-delete + tarjeta de 2 líneas */
     .swipe-wrap {
       position: relative;
       overflow: hidden;
-      border-radius: 18px;
-      background-color: #dc2626;
-      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: #dc2626;
     }
-
     .swipe-bg {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding-right: 20px;
-      color: #ffffff;
-      font-size: 13px;
+      padding-right: 16px;
+      color: #fff;
       font-weight: 700;
-      letter-spacing: 0.01em;
-      pointer-events: none;
+      font-size: 13px;
     }
-
-    .swipe-card {
+    .item-card {
       position: relative;
-      background-color: var(--card);
-      border-radius: 17px;
-      padding: 12px 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
       touch-action: pan-y;
-      will-change: transform;
       transition: transform 0.18s ease;
     }
-
-    .tabular-nums {
+    .item-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .item-name {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 2px 0;
+      color: var(--text);
+    }
+    .item-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .item-price {
+      width: 96px;
+      text-align: right;
       font-variant-numeric: tabular-nums;
+      padding: 7px 10px;
     }
 
-    .accent-btn {
-      background-color: var(--accent);
-      color: #ffffff;
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
     }
-    .accent-btn:hover {
-      background-color: var(--accent-dark);
+    .item-row:last-child { border-bottom: 0; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .chip { padding: 6px 10px; border-radius: 999px; font-size: 12px; }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    footer {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      gap: 10px;
+      position: sticky;
+      bottom: 0;
+      z-index: 10;
+    }
+    footer button { flex: 1; }
+
+    .toast {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #14201b;
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 60;
+      max-width: 92vw;
+    }
+    .toast button {
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: #fff;
+      color: #14201b;
+      border: none;
     }
 
-    .accent-soft {
-      background-color: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid #b7e0d8;
+    /* Modal de Ajustes */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
     }
-
-    .safe-bottom {
-      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
     }
+    .theme-grid { display: flex; gap: 10px; margin-top: 8px; }
+    .theme-swatch {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 3px solid transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .theme-swatch.active { border-color: #14201b; transform: scale(1.06); }
+    .version-list {
+      font-size: 13px;
+      color: var(--muted);
+      padding-left: 18px;
+      margin: 8px 0 0;
+    }
+    .version-list li { margin-bottom: 6px; }
   </style>
 </head>
 <body>
-  <div class="app-shell sm:border-x sm:border-[#dce4e0] sm:shadow-xl">
-    <!-- Encabezado y barra de progreso -->
-    <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-[#dce4e0] px-4 py-3">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-none">DivideCuenta</h1>
-          <p id="stepCounter" class="text-xs font-semibold text-[#5c6b64] mt-1">Paso 1 de 7</p>
-        </div>
-        <button id="resetTopBtn" type="button" class="text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-xl transition">
-          Reiniciar
-        </button>
+  <header>
+    <div class="header-top">
+      <div>
+        <strong>Split Check</strong>
+        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta</div>
       </div>
-      <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mt-3">
-        <div id="progressBar" class="h-full rounded-full transition-all duration-200" style="width: 14.28%; background-color: #0f766e;"></div>
-      </div>
-    </header>
-
-    <!-- Contenedor principal -->
-    <main id="app" class="flex-1 p-4 pb-28 overflow-y-auto"></main>
-
-    <!-- Notificación Toast (con soporte de Deshacer) -->
-    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-40 hidden max-w-[92%] w-max">
-      <div class="bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-3">
-        <span id="toastMsg"></span>
-        <button id="toastUndoBtn" type="button" class="hidden text-teal-300 font-extrabold underline underline-offset-2 shrink-0">
-          Deshacer
-        </button>
+      <div class="row">
+        <button id="resetBtn" type="button" style="padding:8px 10px;font-size:12px;">Reiniciar</button>
+        <button id="settingsBtn" type="button" aria-label="Ajustes" style="padding:8px 10px;">⚙️</button>
       </div>
     </div>
+    <div class="progress"><div id="progressBar" style="width:14%"></div></div>
+  </header>
 
-    <!-- Barra inferior de navegación -->
-    <footer class="sticky bottom-0 z-20 bg-white/95 backdrop-blur border-t border-[#dce4e0] px-4 pt-3 safe-bottom flex items-center gap-3">
-      <button id="prevBtn" type="button" class="px-4 py-3.5 rounded-2xl font-bold text-sm text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 transition">
-        Anterior
-      </button>
-      <button id="nextBtn" type="button" class="flex-1 py-3.5 px-5 rounded-2xl font-bold text-sm accent-btn shadow-md transition">
-        Siguiente
-      </button>
-    </footer>
+  <main id="app"></main>
+  <div class="toast" id="toast"></div>
+
+  <footer>
+    <button id="prevBtn" type="button">Anterior</button>
+    <button id="nextBtn" class="primary" type="button">Siguiente</button>
+  </footer>
+
+  <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <strong style="font-size:18px;">Ajustes · Split Check</strong>
+        <button type="button" id="closeSettingsBtn">Cerrar</button>
+      </div>
+
+      <div class="card" style="margin-bottom:12px;">
+        <strong style="font-size:14px;">Color de interfaz</strong>
+        <p style="margin:4px 0 0;font-size:12px;">Se aplica al instante y se guarda en este dispositivo.</p>
+        <div class="theme-grid" id="themeSwatches">
+          <button type="button" class="theme-swatch" data-theme="teal" style="background:#0f766e;" title="Verde Teal"></button>
+          <button type="button" class="theme-swatch" data-theme="orange" style="background:#ea580c;" title="Naranja"></button>
+          <button type="button" class="theme-swatch" data-theme="blue" style="background:#2563eb;" title="Azul"></button>
+          <button type="button" class="theme-swatch" data-theme="purple" style="background:#7c3aed;" title="Violeta"></button>
+          <button type="button" class="theme-swatch" data-theme="slate" style="background:#334155;" title="Gris Pizarra"></button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:12px;">
+        <strong style="font-size:14px;">API de Gemini (Escaneo de recibos)</strong>
+        <p style="margin:4px 0 8px;font-size:12px;">
+          Se guarda solo en tu navegador (<code>localStorage</code>). Nunca se sube a GitHub.
+        </p>
+        <input id="apiKeyInput" type="password" placeholder="AIza..." style="width:100%;margin-bottom:8px;" autocomplete="off" />
+        <div class="row">
+          <button type="button" class="primary" id="saveApiKeyBtn" style="flex:1;">Guardar API Key</button>
+          <button type="button" id="clearApiKeyBtn">Borrar</button>
+        </div>
+        <div id="apiKeyStatus" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <strong style="font-size:14px;">Acerca de Split Check</strong>
+        <p style="margin:4px 0 4px;font-size:13px;">
+          Versión actual: <strong id="appVersionLabel">v1.0.1</strong>
+        </p>
+        <ul class="version-list" id="versionHistoryList"></ul>
+      </div>
+    </div>
   </div>
 
   <script>
-    // Estado global de la aplicación
-    const state = {
-      step: 1,
-      peopleCount: 2,
-      people: ["Persona 1", "Persona 2"],
-      taxTotal: 0,
-      tipPercent: 18,
-      items: [], // { id, name, price }
-      assignments: {}, // itemId -> [personIndex]
-      photoName: ""
+    const APP_VERSION = "v1.0.1";
+    const VERSION_HISTORY = [
+      { version: "v1.0.0", date: "2026-12-30", notes: "Flujo de 7 pasos, desglose automático x2/x3, swipe para borrar con Deshacer y resumen individual por persona." },
+      { version: "v1.0.1", date: "2026-12-30", notes: "Panel de Ajustes con 5 colores de interfaz, API Key de Gemini en localStorage y sección Acerca de." }
+    ];
+    const SETTINGS_KEYS = {
+      theme: "splitcheck_theme",
+      apiKey: "splitcheck_gemini_api_key"
     };
 
-    // Último ítem eliminado para la función "Deshacer"
-    let lastDeleted = null; // { item, index, assigned }
+    const state = {
+      step: 1,
+      peopleCount: 7,
+      people: ["Persona 1", "Persona 2", "Persona 3", "Persona 4", "Persona 5", "Persona 6", "Persona 7"],
+      taxTotal: 10.70,
+      tipPercent: 18,
+      photoName: "",
+      items: [],
+      assignments: {},
+      lastDeleted: null
+    };
 
-    // Recibo de ejemplo real: Chili's Los Colobos, Carolina PR
-    const CHILIS_SAMPLE = {
+    const sampleReceipt = {
       guests: 7,
-      tax: 10.70, // $9.17 (6% State Tax) + $1.53 (1% City Tax)
-      items: [
-        { name: "Non-Beverage", price: 0.00 },
-        { name: "Non-Beverage", price: 0.00 },
-        { name: "Botella Agua 16oz", price: 2.99 },
-        { name: "Jugo China", price: 2.99 },
-        { name: "Lemonade", price: 2.99 },
-        { name: "3 pa mi", price: 14.99 },
-        { name: "7 Up", price: 0.00 },
-        { name: "7 Up", price: 0.00 },
-        { name: "3 pa mi", price: 14.99 },
-        { name: "Chips & Salsa", price: 0.00 },
-        { name: "Chips & Salsa", price: 0.00 },
-        { name: "3PM BABY RIBS", price: 0.00 },
-        { name: "3PM BABY RIBS", price: 0.00 },
-        { name: "Parmesan Crusted Chicken", price: 16.99 },
-        { name: "NY Southwest Pico", price: 38.00 },
-        { name: "Chicken Ranch Quesadilla", price: 12.99 },
-        { name: "Chicken Ranch Quesadilla", price: 12.99 },
-        { name: "Beef Quesadilla", price: 25.98 },
-        { name: "Quesadilla Explosion Sala", price: 13.99 },
-        { name: "7 Up", price: 15.99 }
+      tax: 10.70, // 9.17 (6% State Tax) + 1.53 (1% City Tax)
+      rawItems: [
+        { name: "2x Non-Beverage", total: 0.00 },
+        { name: "Botella Agua 16oz", total: 2.99 },
+        { name: "Jugo China", total: 2.99 },
+        { name: "Lemonade", total: 2.99 },
+        { name: "3 pa mi", total: 14.99 },
+        { name: "2x 7 Up", total: 0.00 },
+        { name: "3 pa mi", total: 14.99 },
+        { name: "2x Chips & Salsa", total: 0.00 },
+        { name: "2x 3PM BABY RIBS", total: 0.00 },
+        { name: "Parmesan Crusted Chicken", total: 16.99 },
+        { name: "NY Southwest Pico", total: 38.00 },
+        { name: "Chicken Ranch Quesadilla", total: 12.99 },
+        { name: "Chicken Ranch Quesadilla", total: 12.99 },
+        { name: "Beef Quesadilla", total: 25.98 },
+        { name: "Quesadilla Explosion Sala", total: 13.99 },
+        { name: "7 Up", total: 15.99 }
       ]
     };
 
-    // Paleta de chips por persona
-    const PERSON_COLORS = [
-      "bg-teal-700 text-white border-teal-700",
-      "bg-blue-600 text-white border-blue-600",
-      "bg-violet-600 text-white border-violet-600",
-      "bg-amber-500 text-white border-amber-500",
-      "bg-rose-600 text-white border-rose-600",
-      "bg-cyan-700 text-white border-cyan-700",
-      "bg-emerald-600 text-white border-emerald-600"
-    ];
-
     function uid() {
-      return "it_" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+      return "it_" + Math.random().toString(36).slice(2, 9);
     }
 
     function money(n) {
-      const val = Number(n);
-      return "$" + (Number.isFinite(val) ? val : 0).toFixed(2);
+      return "$" + (Number(n) || 0).toFixed(2);
     }
 
-    function escapeHtml(str) {
-      const div = document.createElement("div");
-      div.textContent = str == null ? "" : String(str);
-      return div.innerHTML;
-    }
-
-    let toastTimer = null;
-    function showToast(msg, options) {
+    function showToast(msg, undoFn = null) {
       const el = document.getElementById("toast");
-      const msgEl = document.getElementById("toastMsg");
-      const undoBtn = document.getElementById("toastUndoBtn");
-      if (!el || !msgEl || !undoBtn) return;
+      el.innerHTML = "";
+      const span = document.createElement("span");
+      span.textContent = msg;
+      el.appendChild(span);
 
-      msgEl.textContent = msg;
-      const duration = (options && options.duration) || 2400;
-
-      if (options && typeof options.onUndo === "function") {
-        undoBtn.classList.remove("hidden");
-        undoBtn.onclick = () => {
-          options.onUndo();
-          el.classList.add("hidden");
-          clearTimeout(toastTimer);
+      if (undoFn) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "Deshacer";
+        btn.onclick = () => {
+          el.style.display = "none";
+          undoFn();
         };
-      } else {
-        undoBtn.classList.add("hidden");
-        undoBtn.onclick = null;
+        el.appendChild(btn);
       }
 
-      el.classList.remove("hidden");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.add("hidden");
-      }, duration);
+      el.style.display = "flex";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = "none"; }, undoFn ? 4000 : 2200);
     }
 
-    /**
-     * Desglosa automáticamente ítems con cantidad > 1 (ej. "2x Empanadillas" $8.00)
-     * en líneas individuales, ajustando los centavos residuales en la última unidad.
-     */
     function expandReceiptItems(rawItems) {
-      const expanded = [];
-      for (const raw of (rawItems || [])) {
-        const originalName = String(raw.name || "Ítem").trim();
-        const total = Number(raw.total != null ? raw.total : raw.price) || 0;
+      const result = [];
+      for (const raw of rawItems) {
+        const cleanName = String(raw.name || "Ítem").trim();
+        const total = Number(raw.total) || 0;
         let qty = 1;
-        let unitName = originalName;
+        let unitName = cleanName;
 
-        const prefixMatch = originalName.match(/^\s*(\d+)\s*[xX×]?\s+(.+)$/);
-        const suffixMatch = originalName.match(/^(.+?)\s*[xX×]\s*(\d+)\s*$/);
+        const prefixMatch = cleanName.match(/^(\d+)\s*[xX]?\s+(.+)$/);
+        const suffixMatch = cleanName.match(/^(.+?)\s*[xX](\d+)$/);
 
-        if (prefixMatch && parseInt(prefixMatch[1], 10) > 1) {
-          qty = Math.min(30, parseInt(prefixMatch[1], 10));
+        if (prefixMatch) {
+          qty = Math.max(1, parseInt(prefixMatch[1], 10));
           unitName = prefixMatch[2].trim();
-        } else if (suffixMatch && parseInt(suffixMatch[2], 10) > 1) {
-          qty = Math.min(30, parseInt(suffixMatch[2], 10));
+        } else if (suffixMatch) {
+          qty = Math.max(1, parseInt(suffixMatch[2], 10));
           unitName = suffixMatch[1].trim();
         } else if (Number(raw.qty) > 1) {
-          qty = Math.min(30, parseInt(raw.qty, 10));
+          qty = parseInt(raw.qty, 10);
         }
 
-        const totalCents = Math.round(total * 100);
         if (qty > 1) {
-          const baseCents = Math.floor(totalCents / qty);
-          const remainder = totalCents - baseCents * qty;
+          const cents = Math.round(total * 100);
+          const base = Math.floor(cents / qty);
+          const rem = cents - base * qty;
           for (let i = 0; i < qty; i++) {
-            const cents = baseCents + (i === qty - 1 ? remainder : 0);
-            expanded.push({
-              id: uid(),
-              name: unitName || originalName,
-              price: cents / 100
-            });
+            const itemCents = base + (i === qty - 1 ? rem : 0);
+            result.push({ id: uid(), name: unitName, price: itemCents / 100 });
           }
         } else {
-          expanded.push({
-            id: uid(),
-            name: unitName || originalName,
-            price: totalCents / 100
-          });
+          result.push({ id: uid(), name: unitName, price: total });
         }
       }
-      return expanded;
+      return result;
     }
 
-    function splitItemBy(itemId, divisor) {
-      const n = Math.max(2, parseInt(divisor, 10) || 2);
-      const idx = state.items.findIndex(it => it.id === itemId);
+    function loadSample() {
+      state.peopleCount = sampleReceipt.guests;
+      state.people = Array.from({ length: sampleReceipt.guests }, (_, i) => `Persona ${i + 1}`);
+      state.taxTotal = sampleReceipt.tax;
+      state.items = expandReceiptItems(sampleReceipt.rawItems);
+      state.assignments = {};
+      showToast("Ejemplo Chili's Colobos cargado");
+      render();
+    }
+
+    function splitItemManually(itemId, count) {
+      const n = Math.max(2, parseInt(count, 10) || 2);
+      const idx = state.items.findIndex(i => i.id === itemId);
       if (idx === -1) return;
-      const item = state.items[idx];
-      const totalCents = Math.round((Number(item.price) || 0) * 100);
-      const baseCents = Math.floor(totalCents / n);
-      const remainder = totalCents - baseCents * n;
-      const pieces = [];
+      const target = state.items[idx];
+      const cents = Math.round(target.price * 100);
+      const base = Math.floor(cents / n);
+      const rem = cents - base * n;
+      const replacements = [];
       for (let i = 0; i < n; i++) {
-        const cents = baseCents + (i === n - 1 ? remainder : 0);
-        pieces.push({
+        replacements.push({
           id: uid(),
-          name: item.name,
-          price: cents / 100
+          name: target.name,
+          price: (base + (i === n - 1 ? rem : 0)) / 100
         });
       }
       delete state.assignments[itemId];
-      state.items.splice(idx, 1, ...pieces);
-      showToast(`Ítem separado en ${n} unidades`);
+      state.items.splice(idx, 1, ...replacements);
       render();
     }
 
     function deleteItemWithUndo(itemId) {
-      const idx = state.items.findIndex(it => it.id === itemId);
+      const idx = state.items.findIndex(i => i.id === itemId);
       if (idx === -1) return;
-      const removedItem = state.items[idx];
-      const removedAssigned = state.assignments[itemId] ? [...state.assignments[itemId]] : null;
-      lastDeleted = { item: removedItem, index: idx, assigned: removedAssigned };
-
+      const removed = state.items[idx];
+      const removedAssign = state.assignments[itemId];
       state.items.splice(idx, 1);
       delete state.assignments[itemId];
+      state.lastDeleted = { item: removed, index: idx, assignment: removedAssign };
       render();
-
-      showToast(`Eliminado: ${removedItem.name}`, {
-        duration: 4000,
-        onUndo: () => {
-          if (!lastDeleted) return;
-          const insertAt = Math.min(lastDeleted.index, state.items.length);
-          state.items.splice(insertAt, 0, lastDeleted.item);
-          if (lastDeleted.assigned) {
-            state.assignments[lastDeleted.item.id] = lastDeleted.assigned;
-          }
-          lastDeleted = null;
-          render();
-          showToast("Ítem restaurado");
-        }
+      showToast(`Eliminado: ${removed.name}`, () => {
+        if (!state.lastDeleted) return;
+        const { item, index, assignment } = state.lastDeleted;
+        state.items.splice(index, 0, item);
+        if (assignment) state.assignments[item.id] = assignment;
+        state.lastDeleted = null;
+        render();
       });
     }
 
-    function attachSwipeToDelete(cardEl, onDelete) {
+    function attachSwipeToDelete(el, onDelete) {
       let startX = 0;
-      let startY = 0;
       let currentX = 0;
       let dragging = false;
-      let isHorizontal = null;
 
-      cardEl.addEventListener("touchstart", (e) => {
-        if (e.target.closest("button")) return;
+      el.addEventListener("touchstart", (e) => {
+        if (e.target.closest("input, button")) return;
         startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        currentX = 0;
         dragging = true;
-        isHorizontal = null;
-        cardEl.style.transition = "none";
+        el.style.transition = "none";
       }, { passive: true });
 
-      cardEl.addEventListener("touchmove", (e) => {
+      el.addEventListener("touchmove", (e) => {
         if (!dragging) return;
         const dx = e.touches[0].clientX - startX;
-        const dy = e.touches[0].clientY - startY;
-
-        if (isHorizontal === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
-          isHorizontal = Math.abs(dx) > Math.abs(dy);
-        }
-        if (!isHorizontal) return;
-
-        currentX = Math.min(0, Math.max(-140, dx));
-        cardEl.style.transform = `translateX(${currentX}px)`;
+        currentX = Math.min(0, Math.max(-120, dx));
+        el.style.transform = `translateX(${currentX}px)`;
       }, { passive: true });
 
-      const finish = () => {
+      el.addEventListener("touchend", () => {
         if (!dragging) return;
         dragging = false;
-        cardEl.style.transition = "transform 0.18s ease";
-        if (isHorizontal && currentX < -75) {
-          cardEl.style.transform = "translateX(-105%)";
+        el.style.transition = "transform 0.18s ease";
+        if (currentX < -75) {
+          el.style.transform = "translateX(-100%)";
           setTimeout(onDelete, 160);
         } else {
-          cardEl.style.transform = "translateX(0)";
+          el.style.transform = "translateX(0)";
         }
         currentX = 0;
-        isHorizontal = null;
-      };
-
-      cardEl.addEventListener("touchend", finish);
-      cardEl.addEventListener("touchcancel", finish);
-    }
-
-    function syncPeople() {
-      const count = Math.max(1, Math.min(20, parseInt(state.peopleCount, 10) || 1));
-      state.peopleCount = count;
-      state.people = Array.from({ length: count }, (_, i) => state.people[i] || `Persona ${i + 1}`);
-      for (const itemId of Object.keys(state.assignments)) {
-        state.assignments[itemId] = (state.assignments[itemId] || []).filter(pIdx => pIdx < count);
-      }
+      });
     }
 
     function computeTotals() {
-      syncPeople();
       const subtotals = state.people.map(() => 0);
       const personItems = state.people.map(() => []);
       let totalSubtotal = 0;
@@ -413,9 +524,8 @@
       for (const item of state.items) {
         const assigned = state.assignments[item.id] || [];
         if (!assigned.length) continue;
-        const price = Number(item.price) || 0;
-        const share = price / assigned.length;
-        totalSubtotal += price;
+        const share = item.price / assigned.length;
+        totalSubtotal += item.price;
         for (const pIdx of assigned) {
           if (subtotals[pIdx] !== undefined) {
             subtotals[pIdx] += share;
@@ -428,335 +538,188 @@
         }
       }
 
-      const taxTotal = Math.max(0, Number(state.taxTotal) || 0);
-      const tipPct = Math.max(0, Number(state.tipPercent) || 0);
-      const tipFactor = tipPct / 100;
-
-      const breakdown = state.people.map((name, idx) => {
-        const sub = subtotals[idx];
+      const tipFactor = (Number(state.tipPercent) || 0) / 100;
+      const breakdown = state.people.map((name, i) => {
+        const sub = subtotals[i];
         const ratio = totalSubtotal > 0 ? sub / totalSubtotal : 0;
-        const tax = taxTotal * ratio;
-        // Propina estrictamente sobre el subtotal SIN tax
+        const tax = state.taxTotal * ratio;
         const tip = sub * tipFactor;
         const total = sub + tax + tip;
-        return {
-          idx,
-          name: (name || "").trim() || `Persona ${idx + 1}`,
-          sub,
-          tax,
-          tip,
-          total,
-          items: personItems[idx]
-        };
+        return { name, sub, tax, tip, total, items: personItems[i] };
       });
 
-      const totalTax = breakdown.reduce((a, b) => a + b.tax, 0);
-      const totalTip = breakdown.reduce((a, b) => a + b.tip, 0);
-      const grandTotal = totalSubtotal + totalTax + totalTip;
-
-      return { totalSubtotal, totalTax, totalTip, grandTotal, breakdown };
+      return { totalSubtotal, breakdown };
     }
 
-    function buildPersonSummaryText(person) {
-      const lines = [
-        `*${person.name}*`,
-        ...(person.items.length
-          ? person.items.map(it => `• ${it.name}${it.sharedCount > 1 ? ` (÷${it.sharedCount})` : ""}: ${money(it.share)}`)
-          : ["• Sin ítems asignados"]),
-        `Subtotal: ${money(person.sub)}`,
-        `Tax/IVU: ${money(person.tax)}`,
-        `Propina (${state.tipPercent}%): ${money(person.tip)}`,
-        `*Total: ${money(person.total)}*`
-      ];
-      return lines.join("\n");
-    }
-
-    function copyTextFallback(text) {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.left = "-9999px";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-    }
-
-    async function copyPersonSummary(idx) {
-      const { breakdown } = computeTotals();
-      const person = breakdown[idx];
-      if (!person) return;
-      const text = buildPersonSummaryText(person);
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          copyTextFallback(text);
-        }
-      } catch {
-        copyTextFallback(text);
-      }
-      showToast(`Resumen de ${person.name} copiado`);
-    }
-
-    function loadChilisSample() {
-      state.peopleCount = CHILIS_SAMPLE.guests;
-      state.people = Array.from({ length: CHILIS_SAMPLE.guests }, (_, i) => `Persona ${i + 1}`);
-      state.taxTotal = CHILIS_SAMPLE.tax;
-      state.items = CHILIS_SAMPLE.items.map(it => ({
-        id: uid(),
-        name: it.name,
-        price: it.price
-      }));
-      state.assignments = {};
-      state.photoName = "Recibo Chili's Los Colobos";
-      showToast("Recibo de Chili's cargado (7 personas, $10.70 tax)");
-      render();
+    function personSummaryText(b) {
+      const lines = b.items.map(it =>
+        `- ${it.name}${it.sharedCount > 1 ? ` (÷${it.sharedCount})` : ""}: ${money(it.share)}`
+      );
+      return [
+        `*${b.name}*`,
+        ...(lines.length ? lines : ["- Sin ítems asignados"]),
+        `Subtotal: ${money(b.sub)}`,
+        `Tax/IVU: ${money(b.tax)}`,
+        `Propina (${state.tipPercent}%): ${money(b.tip)}`,
+        `*Total: ${money(b.total)}*`
+      ].join("\n");
     }
 
     function renderStep(app) {
       if (state.step === 1) {
-        const subtotal = state.items.reduce((s, it) => s + (Number(it.price) || 0), 0);
+        const subtotal = state.items.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
         app.innerHTML = `
-          <div class="bg-white rounded-3xl p-5 border border-[#dce4e0] shadow-sm mb-4">
-            <h2 class="text-xl font-extrabold text-slate-900">1. Foto del recibo</h2>
-            <p class="text-sm text-[#5c6b64] mt-1">Toca para abrir cámara, fototeca o archivos desde el menú nativo de iOS.</p>
-            <div class="flex flex-col sm:flex-row gap-2.5 mt-4">
-              <label class="flex-1 cursor-pointer py-3.5 px-4 rounded-2xl accent-btn font-bold text-sm text-center shadow-sm transition">
+          <div class="card">
+            <h2>1. Foto del recibo</h2>
+            <p>Un solo botón para abrir cámara, fototeca o archivos en iOS.</p>
+            <div class="row">
+              <label class="upload-btn primary" style="flex:1;">
                 Subir o tomar foto
-                <input id="photoInput" type="file" accept="image/*" class="hidden" />
+                <input id="photoInput" type="file" accept="image/*" style="display:none;" />
               </label>
-              <button id="sampleBtn" type="button" class="py-3.5 px-4 rounded-2xl accent-soft font-bold text-sm transition">
-                Cargar ejemplo (Chili's)
-              </button>
+              <button type="button" class="soft" id="sampleBtn">Cargar ejemplo</button>
             </div>
-            ${state.photoName ? `<p class="text-xs font-semibold text-teal-800 mt-3">Archivo: ${escapeHtml(state.photoName)}</p>` : ""}
+            ${state.photoName ? `<div style="margin-top:8px;font-size:12px;color:var(--accent);">Archivo seleccionado: ${state.photoName}</div>` : ""}
           </div>
 
-          <div class="bg-white rounded-3xl p-4 border border-[#dce4e0] shadow-sm">
-            <div class="flex items-center justify-between mb-2 px-1">
-              <h3 class="text-sm font-extrabold text-slate-900">Ítems (${state.items.length})</h3>
-              <span class="text-xs font-bold text-teal-800 bg-[#e6f4f1] px-2.5 py-1 rounded-lg tabular-nums">Subtotal: ${money(subtotal)}</span>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <strong>Ítems (${state.items.length})</strong>
+              <span class="soft" style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;">Subtotal: ${money(subtotal)}</span>
             </div>
-            ${state.items.length ? `<p class="text-[11px] font-medium text-[#5c6b64] mb-3 px-1">Desliza un ítem hacia la izquierda para eliminarlo.</p>` : ""}
-
-            <div id="itemsList" class="space-y-2.5">
+            <p style="font-size:12px;">Desliza un ítem hacia la izquierda para borrarlo.</p>
+            <div id="itemsList">
               ${state.items.length ? state.items.map(it => `
-                <div class="swipe-wrap" data-swipe-wrap="${it.id}">
+                <div class="swipe-wrap" data-id="${it.id}">
                   <div class="swipe-bg">Eliminar</div>
-                  <div class="swipe-card" data-swipe-card="${it.id}">
-                    <div class="flex items-center w-full mb-2">
-                      <input
-                        type="text"
-                        data-edit-name="${it.id}"
-                        value="${escapeHtml(it.name)}"
-                        aria-label="Nombre del ítem"
-                        class="flex-1 min-w-0 w-full text-[15px] font-semibold text-slate-900 bg-transparent border-b border-transparent focus:border-teal-600 py-1 px-0.5 outline-none"
-                      />
+                  <div class="item-card">
+                    <div class="item-top">
+                      <input class="item-name" data-edit-name="${it.id}" value="${it.name.replace(/"/g, """)}" />
                     </div>
-                    <div class="flex items-center justify-between gap-2">
-                      <div class="flex items-center gap-1.5">
-                        <span class="text-xs font-bold text-[#5c6b64]">$</span>
-                        <input
-                          type="number"
-                          step="0.01"
-                          data-edit-price="${it.id}"
-                          value="${Number(it.price).toFixed(2)}"
-                          aria-label="Precio del ítem"
-                          class="w-24 text-sm font-bold text-slate-900 bg-slate-50 border border-[#dce4e0] rounded-xl px-2.5 py-1.5 outline-none focus:border-teal-600 tabular-nums"
-                        />
-                      </div>
-                      <button
-                        type="button"
-                        data-split2="${it.id}"
-                        class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-[#e6f4f1] hover:text-teal-800 text-slate-700 shrink-0 transition"
-                      >
-                        Separar ÷2
-                      </button>
+                    <div class="item-bottom">
+                      <button type="button" onclick="splitItemManually('${it.id}', 2)">Separar ÷2</button>
+                      <input class="item-price" data-edit-price="${it.id}" type="number" step="0.01" value="${Number(it.price).toFixed(2)}" />
                     </div>
                   </div>
                 </div>
-              `).join("") : `<p class="text-sm text-slate-400 py-6 text-center">Aún no hay ítems. Carga el ejemplo de Chili's o agrega uno manual abajo.</p>`}
+              `).join("") : `<p>No hay ítems todavía. Carga el ejemplo o agrega uno abajo.</p>`}
             </div>
-
-            <div class="mt-4 pt-4 border-t border-[#dce4e0] space-y-2">
-              <p class="text-xs font-bold text-[#5c6b64]">Agregar ítem manual (soporta 2x, 3x...)</p>
-              <div class="flex gap-2">
-                <input id="newItemName" type="text" placeholder="Ej. 2x Empanadillas" class="flex-1 min-w-0 text-sm bg-slate-50 border border-[#dce4e0] rounded-xl px-3 py-2.5 outline-none focus:border-teal-600" />
-                <input id="newItemPrice" type="number" step="0.01" placeholder="0.00" class="w-24 text-right text-sm font-bold bg-slate-50 border border-[#dce4e0] rounded-xl px-2.5 py-2.5 outline-none focus:border-teal-600 tabular-nums" />
-              </div>
-              <button id="addItemBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
-                Agregar ítem
-              </button>
+            <div class="row" style="margin-top:12px;">
+              <input id="newItemName" placeholder="Ej. 2x Empanadillas" style="flex:2;min-width:140px;" />
+              <input id="newItemPrice" type="number" step="0.01" placeholder="0.00" style="width:96px;" />
+              <button type="button" class="primary" id="addItemBtn">Agregar</button>
             </div>
           </div>
         `;
 
-        document.getElementById("sampleBtn").onclick = loadChilisSample;
-
+        document.getElementById("sampleBtn").onclick = loadSample;
         document.getElementById("photoInput").onchange = (e) => {
-          const file = e.target.files && e.target.files[0];
-          if (!file) return;
-          state.photoName = file.name;
-          showToast("Foto lista: " + file.name);
+          const f = e.target.files?.[0];
+          if (!f) return;
+          state.photoName = f.name;
           render();
+          showToast("Foto lista. Configura tu API Key en Ajustes para leerla.");
         };
 
-        document.getElementById("addItemBtn").onclick = () => {
-          const nameEl = document.getElementById("newItemName");
-          const priceEl = document.getElementById("newItemPrice");
-          const name = (nameEl.value || "").trim();
-          const price = parseFloat(priceEl.value);
-          if (!name || !Number.isFinite(price) || price < 0) {
-            showToast("Ingresa nombre y precio válido");
-            return;
-          }
-          const pieces = expandReceiptItems([{ name, total: price }]);
-          state.items.push(...pieces);
-          showToast(pieces.length > 1 ? `Desglosado en ${pieces.length} ítems` : "Ítem agregado");
-          render();
-        };
-
-        app.querySelectorAll("input[data-edit-name]").forEach(inp => {
-          inp.onchange = () => {
-            const item = state.items.find(i => i.id === inp.dataset.editName);
-            if (item) item.name = inp.value.trim() || "Ítem";
-          };
+        app.querySelectorAll(".swipe-wrap").forEach(wrap => {
+          const card = wrap.querySelector(".item-card");
+          attachSwipeToDelete(card, () => deleteItemWithUndo(wrap.dataset.id));
         });
 
+        app.querySelectorAll("input[data-edit-name]").forEach(inp => {
+          inp.oninput = (e) => {
+            const it = state.items.find(x => x.id === e.target.dataset.editName);
+            if (it) it.name = e.target.value;
+          };
+        });
         app.querySelectorAll("input[data-edit-price]").forEach(inp => {
-          inp.onchange = () => {
-            const item = state.items.find(i => i.id === inp.dataset.editPrice);
-            if (item) {
-              item.price = Math.max(0, parseFloat(inp.value) || 0);
+          inp.onchange = (e) => {
+            const it = state.items.find(x => x.id === e.target.dataset.editPrice);
+            if (it) {
+              it.price = parseFloat(e.target.value) || 0;
               render();
             }
           };
         });
 
-        app.querySelectorAll("button[data-split2]").forEach(btn => {
-          btn.onclick = () => splitItemBy(btn.dataset.split2, 2);
-        });
-
-        app.querySelectorAll("[data-swipe-card]").forEach(card => {
-          const itemId = card.dataset.swipeCard;
-          attachSwipeToDelete(card, () => deleteItemWithUndo(itemId));
-        });
+        document.getElementById("addItemBtn").onclick = () => {
+          const name = document.getElementById("newItemName").value.trim();
+          const price = parseFloat(document.getElementById("newItemPrice").value);
+          if (!name || isNaN(price)) return;
+          state.items.push(...expandReceiptItems([{ name, total: price }]));
+          render();
+        };
         return;
       }
 
       if (state.step === 2) {
         app.innerHTML = `
-          <div class="bg-white rounded-3xl p-6 border border-[#dce4e0] shadow-sm text-center">
-            <h2 class="text-xl font-extrabold text-slate-900">2. Cantidad de personas</h2>
-            <p class="text-sm text-[#5c6b64] mt-1">¿Entre cuántas personas se divide la cuenta?</p>
-            <div class="flex items-center justify-center gap-5 mt-6">
-              <button id="decPeople" type="button" class="w-14 h-14 rounded-2xl bg-slate-100 hover:bg-slate-200 text-2xl font-extrabold text-slate-800">−</button>
-              <input id="peopleCountInput" type="number" min="1" max="20" value="${state.peopleCount}" class="w-24 text-center text-5xl font-extrabold text-teal-700 bg-transparent outline-none tabular-nums" />
-              <button id="incPeople" type="button" class="w-14 h-14 rounded-2xl accent-btn text-2xl font-extrabold shadow-md">+</button>
-            </div>
+          <div class="card">
+            <h2>2. Cantidad de personas</h2>
+            <p>¿Entre cuántas personas vas a dividir la cuenta?</p>
+            <input id="peopleCountInput" type="number" min="1" max="20" value="${state.peopleCount}" style="width:100%;" />
           </div>
         `;
-        document.getElementById("decPeople").onclick = () => {
-          state.peopleCount = Math.max(1, state.peopleCount - 1);
-          syncPeople();
-          render();
-        };
-        document.getElementById("incPeople").onclick = () => {
-          state.peopleCount = Math.min(20, state.peopleCount + 1);
-          syncPeople();
-          render();
-        };
         document.getElementById("peopleCountInput").onchange = (e) => {
-          state.peopleCount = Math.max(1, Math.min(20, parseInt(e.target.value, 10) || 1));
-          syncPeople();
-          render();
+          const n = Math.max(1, Math.min(20, parseInt(e.target.value, 10) || 1));
+          state.peopleCount = n;
+          state.people = Array.from({ length: n }, (_, i) => state.people[i] || `Persona ${i + 1}`);
         };
         return;
       }
 
       if (state.step === 3) {
-        syncPeople();
         app.innerHTML = `
-          <div class="bg-white rounded-3xl p-5 border border-[#dce4e0] shadow-sm">
-            <h2 class="text-xl font-extrabold text-slate-900 mb-1">3. Nombres de las personas</h2>
-            <p class="text-sm text-[#5c6b64] mb-4">Personaliza cada nombre para identificar su cuenta.</p>
-            <div class="space-y-3">
-              ${state.people.map((name, idx) => `
-                <div class="flex items-center gap-3">
-                  <span class="w-9 h-9 rounded-xl font-extrabold text-sm flex items-center justify-center shrink-0 ${PERSON_COLORS[idx % PERSON_COLORS.length]}">${idx + 1}</span>
-                  <input type="text" data-person-name="${idx}" value="${escapeHtml(name)}" class="flex-1 min-w-0 text-sm font-semibold bg-slate-50 border border-[#dce4e0] rounded-xl px-3.5 py-2.5 outline-none focus:border-teal-600" />
-                </div>
-              `).join("")}
-            </div>
+          <div class="card">
+            <h2>3. Nombres de las personas</h2>
+            ${state.people.map((name, i) => `
+              <div style="margin-bottom:10px;">
+                <input data-p="${i}" value="${name}" style="width:100%;" />
+              </div>
+            `).join("")}
           </div>
         `;
-        app.querySelectorAll("input[data-person-name]").forEach(inp => {
-          inp.oninput = () => {
-            const idx = Number(inp.dataset.personName);
-            state.people[idx] = inp.value;
+        app.querySelectorAll("input[data-p]").forEach(inp => {
+          inp.oninput = (e) => {
+            state.people[Number(e.target.dataset.p)] = e.target.value || `Persona ${Number(e.target.dataset.p) + 1}`;
           };
         });
         return;
       }
 
       if (state.step === 4) {
-        syncPeople();
         app.innerHTML = `
-          <div class="mb-3">
-            <h2 class="text-xl font-extrabold text-slate-900">4. Asignar ítems</h2>
-            <p class="text-sm text-[#5c6b64]">Toca una o más personas por ítem para compartirlo en partes iguales.</p>
-          </div>
-          <div class="space-y-3">
-            ${state.items.map(item => {
-              const selected = state.assignments[item.id] || [];
+          <div class="card">
+            <h2>4. Asignar ítems</h2>
+            <p>Toca una o más personas por ítem para compartirlo.</p>
+            ${state.items.map(it => {
+              const sel = state.assignments[it.id] || [];
               return `
-                <div class="bg-white rounded-2xl p-4 border ${selected.length ? "border-teal-300" : "border-amber-300"} shadow-sm">
-                  <!-- Línea superior: nombre completo -->
-                  <div class="w-full mb-1.5">
-                    <h3 class="text-[15px] font-bold text-slate-900 leading-snug break-words">${escapeHtml(item.name)}</h3>
+                <div class="item-card" style="margin-bottom:8px;">
+                  <div class="item-top">
+                    <strong style="flex:1;min-width:0;">${it.name}</strong>
                   </div>
-                  <!-- Línea inferior: precio + separar -->
-                  <div class="flex items-center justify-between gap-2 mb-3">
-                    <p class="text-sm font-bold text-teal-800 tabular-nums">
-                      ${money(item.price)}${selected.length > 1 ? ` <span class="text-xs font-semibold text-[#5c6b64]">· ${money(item.price / selected.length)} c/u</span>` : ""}
-                    </p>
-                    <button type="button" data-split4="${item.id}" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-[#e6f4f1] hover:text-teal-800 text-slate-700 shrink-0 transition">
-                      Separar ÷2
-                    </button>
+                  <div class="item-bottom">
+                    <button type="button" onclick="splitItemManually('${it.id}', 2)">Separar ÷2</button>
+                    <strong>${money(it.price)}</strong>
                   </div>
-                  <div class="flex flex-wrap gap-2">
-                    ${state.people.map((person, pIdx) => {
-                      const active = selected.includes(pIdx);
-                      const cls = active
-                        ? PERSON_COLORS[pIdx % PERSON_COLORS.length] + " shadow-sm"
-                        : "bg-slate-50 text-slate-700 border-[#dce4e0] hover:bg-slate-100";
-                      return `
-                        <button type="button" data-assign-item="${item.id}" data-assign-person="${pIdx}" class="px-3 py-2 rounded-xl text-xs font-bold border transition ${cls}">
-                          ${escapeHtml(person || `Persona ${pIdx + 1}`)}${active ? " ✓" : ""}
-                        </button>
-                      `;
-                    }).join("")}
+                  <div class="chips">
+                    ${state.people.map((p, idx) => `
+                      <button type="button" class="chip ${sel.includes(idx) ? "active" : ""}" data-item="${it.id}" data-person="${idx}">${p}</button>
+                    `).join("")}
                   </div>
                 </div>
               `;
             }).join("")}
           </div>
         `;
-
-        app.querySelectorAll("button[data-split4]").forEach(btn => {
-          btn.onclick = () => splitItemBy(btn.dataset.split4, 2);
-        });
-
-        app.querySelectorAll("button[data-assign-item]").forEach(btn => {
+        app.querySelectorAll(".chip").forEach(btn => {
           btn.onclick = () => {
-            const itemId = btn.dataset.assignItem;
-            const pIdx = Number(btn.dataset.assignPerson);
-            const set = new Set(state.assignments[itemId] || []);
-            if (set.has(pIdx)) set.delete(pIdx);
-            else set.add(pIdx);
-            state.assignments[itemId] = Array.from(set).sort((a, b) => a - b);
+            const id = btn.dataset.item;
+            const p = Number(btn.dataset.person);
+            const cur = new Set(state.assignments[id] || []);
+            cur.has(p) ? cur.delete(p) : cur.add(p);
+            state.assignments[id] = [...cur];
             render();
           };
         });
@@ -766,175 +729,187 @@
       if (state.step === 5) {
         const { totalSubtotal, breakdown } = computeTotals();
         app.innerHTML = `
-          <div class="bg-white rounded-3xl p-5 border border-[#dce4e0] shadow-sm">
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <h2 class="text-xl font-extrabold text-slate-900">5. Subtotal por persona</h2>
-              <span class="text-xs font-bold text-teal-800 bg-[#e6f4f1] px-3 py-1 rounded-full tabular-nums">Total: ${money(totalSubtotal)}</span>
-            </div>
-            <div class="divide-y divide-slate-100">
-              ${breakdown.map(b => `
-                <div class="py-3 flex items-center justify-between">
-                  <div>
-                    <p class="text-sm font-bold text-slate-900">${escapeHtml(b.name)}</p>
-                    <p class="text-xs text-[#5c6b64]">${b.items.length} ítem(s)</p>
-                  </div>
-                  <span class="text-base font-extrabold text-slate-900 tabular-nums">${money(b.sub)}</span>
-                </div>
-              `).join("")}
-            </div>
+          <div class="card">
+            <h2>5. Subtotal por persona</h2>
+            <p>Subtotal asignado sin tax: <strong>${money(totalSubtotal)}</strong></p>
+            ${breakdown.map(b => `<div class="item-row"><span>${b.name}</span><strong>${money(b.sub)}</strong></div>`).join("")}
           </div>
         `;
         return;
       }
 
       if (state.step === 6) {
-        const { totalSubtotal, totalTip } = computeTotals();
         app.innerHTML = `
-          <div class="bg-white rounded-3xl p-5 border border-[#dce4e0] shadow-sm space-y-4">
-            <div>
-              <h2 class="text-xl font-extrabold text-slate-900">6. Tax / IVU y propina</h2>
-              <p class="text-sm text-[#5c6b64] mt-1">La propina se calcula estrictamente sobre el subtotal sin tax (${money(totalSubtotal)}).</p>
+          <div class="card">
+            <h2>6. Tax / IVU y propina</h2>
+            <div style="margin-bottom:12px;">
+              <label style="display:block;font-size:13px;margin-bottom:4px;">Tax / IVU del recibo ($)</label>
+              <input id="taxInput" type="number" step="0.01" value="${state.taxTotal}" style="width:100%;" />
             </div>
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-[#5c6b64] mb-1.5">Tax / IVU del recibo ($)</label>
-              <input id="taxInput" type="number" step="0.01" min="0" value="${Number(state.taxTotal).toFixed(2)}" class="w-full text-base font-bold bg-slate-50 border border-[#dce4e0] rounded-2xl px-4 py-3 outline-none focus:border-teal-600 tabular-nums" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-[#5c6b64] mb-1.5">Propina (% sobre subtotal sin tax)</label>
-              <div class="grid grid-cols-4 gap-2 mb-2.5">
-                ${[10, 15, 18, 20].map(pct => `
-                  <button type="button" data-tip-preset="${pct}" class="py-2.5 rounded-xl text-sm font-bold border transition ${Number(state.tipPercent) === pct ? "bg-teal-700 text-white border-teal-700" : "bg-slate-50 text-slate-700 border-[#dce4e0]"}">${pct}%</button>
-                `).join("")}
-              </div>
-              <input id="tipInput" type="number" step="0.5" min="0" value="${state.tipPercent}" class="w-full text-base font-bold bg-slate-50 border border-[#dce4e0] rounded-2xl px-4 py-3 outline-none focus:border-teal-600 tabular-nums" />
-              <p class="text-xs font-semibold text-teal-800 mt-2 tabular-nums">Propina total estimada: ${money(totalTip)}</p>
+              <label style="display:block;font-size:13px;margin-bottom:4px;">Propina (% sobre subtotal sin tax)</label>
+              <input id="tipInput" type="number" step="1" value="${state.tipPercent}" style="width:100%;" />
             </div>
           </div>
         `;
-        document.getElementById("taxInput").oninput = (e) => {
-          state.taxTotal = Math.max(0, parseFloat(e.target.value) || 0);
-        };
-        document.getElementById("tipInput").oninput = (e) => {
-          state.tipPercent = Math.max(0, parseFloat(e.target.value) || 0);
-        };
-        app.querySelectorAll("button[data-tip-preset]").forEach(btn => {
-          btn.onclick = () => {
-            state.tipPercent = Number(btn.dataset.tipPreset);
-            render();
-          };
-        });
+        document.getElementById("taxInput").oninput = (e) => { state.taxTotal = parseFloat(e.target.value) || 0; };
+        document.getElementById("tipInput").oninput = (e) => { state.tipPercent = parseFloat(e.target.value) || 0; };
         return;
       }
 
-      const { totalSubtotal, totalTax, totalTip, grandTotal, breakdown } = computeTotals();
+      const { breakdown } = computeTotals();
       app.innerHTML = `
-        <div class="mb-3">
-          <h2 class="text-xl font-extrabold text-slate-900">7. Resumen por persona</h2>
-          <p class="text-sm text-[#5c6b64]">Copia el desglose individual listo para WhatsApp.</p>
-        </div>
-
-        <div class="space-y-3 mb-4">
-          ${breakdown.map(b => `
-            <div class="bg-white rounded-3xl p-4 border border-[#dce4e0] shadow-sm">
-              <div class="flex items-center justify-between mb-2">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  <span class="w-9 h-9 rounded-xl font-extrabold text-sm flex items-center justify-center shrink-0 ${PERSON_COLORS[b.idx % PERSON_COLORS.length]}">${escapeHtml(b.name.charAt(0).toUpperCase())}</span>
-                  <h3 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(b.name)}</h3>
-                </div>
-                <span class="text-xl font-extrabold text-teal-700 tabular-nums shrink-0">${money(b.total)}</span>
-              </div>
-
-              <div class="bg-slate-50 rounded-2xl p-3 space-y-1 text-xs text-slate-600 mb-3">
-                ${b.items.length
-                  ? b.items.map(it => `<div class="flex justify-between gap-2"><span>• ${escapeHtml(it.name)}${it.sharedCount > 1 ? ` <strong class="text-teal-700">(÷${it.sharedCount})</strong>` : ""}</span><span class="font-semibold text-slate-900 tabular-nums shrink-0">${money(it.share)}</span></div>`).join("")
-                  : `<div class="text-slate-400">Sin ítems asignados</div>`}
-              </div>
-
-              <div class="grid grid-cols-3 gap-2 text-center text-xs mb-3 tabular-nums">
-                <div class="bg-slate-50 rounded-xl p-2"><span class="text-[#5c6b64] block">Subtotal</span><strong class="text-slate-900">${money(b.sub)}</strong></div>
-                <div class="bg-slate-50 rounded-xl p-2"><span class="text-[#5c6b64] block">Tax/IVU</span><strong class="text-slate-900">${money(b.tax)}</strong></div>
-                <div class="bg-[#e6f4f1] rounded-xl p-2"><span class="text-teal-700 block">Propina</span><strong class="text-teal-900">${money(b.tip)}</strong></div>
-              </div>
-
-              <button type="button" data-copy-person="${b.idx}" class="w-full py-2.5 px-4 rounded-2xl accent-soft font-bold text-xs transition">
-                Copiar resumen de ${escapeHtml(b.name)}
-              </button>
+        <h2>7. Resumen por persona</h2>
+        ${breakdown.map((b, i) => `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${b.name}</strong>
+              <strong style="color:var(--accent);font-size:18px;">${money(b.total)}</strong>
             </div>
-          `).join("")}
-        </div>
-
-        <div class="bg-slate-900 text-white rounded-3xl p-4 text-xs space-y-1.5 tabular-nums">
-          <div class="flex justify-between text-slate-300"><span>Subtotal sin tax</span><span>${money(totalSubtotal)}</span></div>
-          <div class="flex justify-between text-slate-300"><span>Tax/IVU</span><span>${money(totalTax)}</span></div>
-          <div class="flex justify-between text-teal-300"><span>Propina (${state.tipPercent}%)</span><span>${money(totalTip)}</span></div>
-          <div class="flex justify-between text-base font-extrabold pt-2 border-t border-slate-700"><span>Total general</span><span>${money(grandTotal)}</span></div>
-        </div>
+            <div style="margin-top:8px;font-size:13px;color:var(--muted);">
+              ${b.items.map(it => `<div>• ${it.name}${it.sharedCount > 1 ? ` (÷${it.sharedCount})` : ""} — ${money(it.share)}</div>`).join("") || "<div>Sin ítems asignados</div>"}
+            </div>
+            <div style="margin-top:8px;font-size:13px;">
+              Subtotal: ${money(b.sub)} · Tax: ${money(b.tax)} · Propina: ${money(b.tip)}
+            </div>
+            <button type="button" class="soft" style="margin-top:10px;width:100%;" data-copy="${i}">
+              Copiar resumen de ${b.name}
+            </button>
+          </div>
+        `).join("")}
       `;
-
-      app.querySelectorAll("button[data-copy-person]").forEach(btn => {
-        btn.onclick = () => copyPersonSummary(Number(btn.dataset.copyPerson));
+      app.querySelectorAll("button[data-copy]").forEach(btn => {
+        btn.onclick = async () => {
+          const b = breakdown[Number(btn.dataset.copy)];
+          const text = personSummaryText(b);
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast(`Resumen de ${b.name} copiado`);
+          } catch {
+            showToast("No se pudo copiar automáticamente");
+          }
+        };
       });
     }
 
     function render() {
       const app = document.getElementById("app");
-      const counter = document.getElementById("stepCounter");
-      const bar = document.getElementById("progressBar");
-      const prevBtn = document.getElementById("prevBtn");
-      const nextBtn = document.getElementById("nextBtn");
-
       try {
-        if (counter) counter.textContent = `Paso ${state.step} de 7`;
-        if (bar) bar.style.width = `${(state.step / 7) * 100}%`;
-        if (prevBtn) prevBtn.disabled = state.step === 1;
-        if (nextBtn) nextBtn.textContent = state.step === 7 ? "Nuevo recibo" : "Siguiente";
+        document.getElementById("stepCounter").textContent = `Paso ${state.step} de 7 · DivideCuenta`;
+        document.getElementById("progressBar").style.width = `${(state.step / 7) * 100}%`;
+        document.getElementById("prevBtn").disabled = state.step === 1;
+        document.getElementById("nextBtn").textContent = state.step === 7 ? "Finalizar" : "Siguiente";
         renderStep(app);
       } catch (err) {
-        if (app) {
-          app.innerHTML = `<div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 text-sm font-semibold">Error al renderizar: ${escapeHtml(err && err.message ? err.message : String(err))}</div>`;
-        }
+        app.innerHTML = `<div class="card"><strong>Error al renderizar:</strong><p>${err.message}</p></div>`;
       }
     }
 
-    function resetAll() {
-      state.step = 1;
-      state.peopleCount = 2;
-      state.people = ["Persona 1", "Persona 2"];
-      state.taxTotal = 0;
-      state.tipPercent = 18;
-      state.items = [];
-      state.assignments = {};
-      state.photoName = "";
-      lastDeleted = null;
-      render();
-      showToast("Listo para un nuevo recibo");
+    function applyTheme(themeName) {
+      const valid = ["teal", "orange", "blue", "purple", "slate"];
+      const chosen = valid.includes(themeName) ? themeName : "teal";
+      document.documentElement.setAttribute("data-theme", chosen);
+      localStorage.setItem(SETTINGS_KEYS.theme, chosen);
+      document.querySelectorAll(".theme-swatch").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.theme === chosen);
+      });
+    }
+
+    function getSavedApiKey() {
+      return localStorage.getItem(SETTINGS_KEYS.apiKey) || "";
+    }
+
+    function updateApiKeyStatus() {
+      const key = getSavedApiKey();
+      const statusEl = document.getElementById("apiKeyStatus");
+      if (!statusEl) return;
+      statusEl.textContent = key
+        ? `API Key configurada (••••${key.slice(-4)})`
+        : "Sin API Key configurada. Solo se usará el modo ejemplo/manual.";
+    }
+
+    function initSettings() {
+      applyTheme(localStorage.getItem(SETTINGS_KEYS.theme) || "teal");
+      document.getElementById("appVersionLabel").textContent = APP_VERSION;
+      document.getElementById("versionHistoryList").innerHTML = VERSION_HISTORY
+        .map((v) => `<li><strong>${v.version}</strong> (${v.date}): ${v.notes}</li>`)
+        .join("");
+
+      const modal = document.getElementById("settingsModal");
+      document.getElementById("settingsBtn")?.addEventListener("click", () => {
+        document.getElementById("apiKeyInput").value = getSavedApiKey();
+        updateApiKeyStatus();
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+      });
+      document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+      });
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) {
+          modal.classList.remove("open");
+          modal.setAttribute("aria-hidden", "true");
+        }
+      });
+
+      document.querySelectorAll(".theme-swatch").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyTheme(btn.dataset.theme);
+          showToast("Color de interfaz actualizado");
+        });
+      });
+
+      document.getElementById("saveApiKeyBtn").addEventListener("click", () => {
+        const val = document.getElementById("apiKeyInput").value.trim();
+        if (!val) {
+          showToast("Introduce una API Key válida");
+          return;
+        }
+        localStorage.setItem(SETTINGS_KEYS.apiKey, val);
+        updateApiKeyStatus();
+        showToast("API Key guardada en este dispositivo");
+      });
+
+      document.getElementById("clearApiKeyBtn").addEventListener("click", () => {
+        localStorage.removeItem(SETTINGS_KEYS.apiKey);
+        document.getElementById("apiKeyInput").value = "";
+        updateApiKeyStatus();
+        showToast("API Key eliminada");
+      });
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      try {
-        document.getElementById("prevBtn").onclick = () => {
-          if (state.step > 1) {
-            state.step--;
-            render();
-          }
-        };
-        document.getElementById("nextBtn").onclick = () => {
-          if (state.step < 7) {
-            syncPeople();
-            state.step++;
-            render();
-          } else {
-            resetAll();
-          }
-        };
-        document.getElementById("resetTopBtn").onclick = resetAll;
+      initSettings();
+
+      document.getElementById("resetBtn").onclick = () => {
+        state.step = 1;
+        state.items = [];
+        state.assignments = {};
+        state.photoName = "";
+        state.taxTotal = 0;
         render();
-      } catch (err) {
-        const app = document.getElementById("app");
-        if (app) {
-          app.innerHTML = `<div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-4 text-sm font-semibold">Error de inicio: ${escapeHtml(err && err.message ? err.message : String(err))}</div>`;
+        showToast("Sesión reiniciada");
+      };
+
+      document.getElementById("prevBtn").onclick = () => {
+        if (state.step > 1) { state.step--; render(); }
+      };
+
+      document.getElementById("nextBtn").onclick = () => {
+        if (state.step < 7) {
+          if (state.step === 2) {
+            state.people = Array.from({ length: state.peopleCount }, (_, i) => state.people[i] || `Persona ${i + 1}`);
+          }
+          state.step++;
+          render();
+        } else {
+          state.step = 1;
+          render();
         }
-      }
+      };
+
+      render();
     });
   </script>
 </body>
