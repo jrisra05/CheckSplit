@@ -456,17 +456,35 @@
       display: flex;
     }
 
-    .modal-sheet {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      width: 100%;
-      max-width: 520px;
-      max-height: 85dvh;
+    #tutorialModal.open,
+    #changelogModal.open,
+    #unassignedModal.open {
+      align-items: center;
+      z-index: 70;
+    }
+
+    .unassigned-list {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 14px;
+      display: grid;
+      gap: 6px;
+      max-height: 36dvh;
       overflow-y: auto;
-      padding: 18px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    .unassigned-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
     }
 
     .theme-grid {
@@ -617,7 +635,7 @@
     <div class="header-top">
       <div>
         <div class="brand-title">Split Check</div>
-        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.7</div>
+        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.8</div>
       </div>
       <div class="row">
         <button id="resetBtn" type="button" style="padding:8px 10px;font-size:12px;">Reiniciar</button>
@@ -688,7 +706,7 @@
       <div class="card" style="margin-bottom:0;">
         <strong style="font-size:16px;">Acerca de Split Check</strong>
         <div class="about-meta">
-          <div><strong>Versión:</strong> <span id="appVersionLabel">0.7</span></div>
+          <div><strong>Versión:</strong> <span id="appVersionLabel">0.8</span></div>
           <div><strong>Creado por:</strong> Israel Rivera · Generado con Gemini</div>
           <div><strong>Última actualización:</strong> 30 de diciembre de 2026</div>
         </div>
@@ -748,6 +766,24 @@
     </div>
   </div>
 
+  <!-- Modal Disclaimer: Ítems sin asignar (Paso 4 -> 5) -->
+  <div class="modal-backdrop" id="unassignedModal" aria-hidden="true">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:18px;">Faltan ítems por asignar</strong>
+        <button type="button" id="closeUnassignedBtn">✕</button>
+      </div>
+      <p id="unassignedModalDesc" style="font-size:13px;margin-bottom:8px;">
+        Hay ítems sin ninguna persona seleccionada. Si continúas, no se sumarán al total de nadie:
+      </p>
+      <ul class="unassigned-list" id="unassignedItemsList"></ul>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="primary" id="reviewUnassignedBtn" style="width:100%;">Volver a revisar</button>
+        <button type="button" class="btn-secondary-full" id="continueUnassignedBtn" style="width:100%;">Continuar de todos modos</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* =========================================
        Utilidades y Capturador Global de Errores
@@ -781,7 +817,7 @@
     /* =========================================
        Versión, Historial y Claves de Storage
        ========================================= */
-    const APP_VERSION = "0.7";
+    const APP_VERSION = "0.8";
     const VERSION_HISTORY = [
       {
         version: "v0.1",
@@ -810,8 +846,30 @@
       {
         version: "v0.7",
         notes: "Corrección de zoom automático en iOS al editar precios o nombres (font-size mínimo de 16px en inputs y viewport sin escalado)."
+      },
+      {
+        version: "v0.8",
+        notes: "Aviso (disclaimer) al pasar del Paso 4 al 5 si quedan ítems sin asignar, colores distintos por persona independientes del tema, corrección de falsos desgloses en nombres con números (ej. '3 pa mi', '7 Up') y soporte para formato con paréntesis '(2 @precio)'."
       }
     ];
+
+    // Paleta fija de colores diferenciados por persona (independiente del tema de interfaz)
+    const PERSON_COLORS = [
+      { bg: "#2563eb", soft: "#eff6ff", border: "#bfdbfe" }, // Azul
+      { bg: "#059669", soft: "#ecfdf5", border: "#a7f3d0" }, // Esmeralda
+      { bg: "#d97706", soft: "#fffbeb", border: "#fde68a" }, // Ámbar
+      { bg: "#7c3aed", soft: "#f5f3ff", border: "#ddd6fe" }, // Violeta
+      { bg: "#e11d48", soft: "#fff1f2", border: "#fecdd3" }, // Rosa
+      { bg: "#0891b2", soft: "#ecfeff", border: "#a5f3fc" }, // Cian
+      { bg: "#ea580c", soft: "#fff7ed", border: "#fed7aa" }, // Naranja
+      { bg: "#4f46e5", soft: "#eef2ff", border: "#c7d2fe" }, // Índigo
+      { bg: "#65a30d", soft: "#f7fee7", border: "#d9f99d" }, // Lima
+      { bg: "#0d9488", soft: "#f0fdfa", border: "#99f6e4" }  // Teal
+    ];
+
+    function getPersonColor(index) {
+      return PERSON_COLORS[index % PERSON_COLORS.length];
+    }
 
     const SETTINGS_KEYS = {
       theme: "splitcheck_theme",
@@ -958,7 +1016,10 @@
                 text:
                   "Analiza esta foto de recibo de restaurante y devuelve SOLO JSON válido con esta estructura: " +
                   '{"guests": number|null, "tax": number, "items": [{"name": string, "qty": number, "total": number}]}. ' +
-                  "Si un ítem tiene cantidad mayor a 1, indica qty y el total de esa línea. Suma taxes estatales/municipales en tax."
+                  "Reglas importantes: " +
+                  "1) NO confundas números que forman parte del nombre del producto (como '7 Up', '3 pa mi', '3PM Baby Ribs', '16oz') con la cantidad qty. " +
+                  "2) Usa qty > 1 ÚNICAMENTE cuando la columna de cantidad, un multiplicador explícito (ej. '2x') o un patrón entre paréntesis con arroba como '(2 @12.99)' o '(2 @0.00)' indique varias unidades. En esos casos, quita '(2 @...)' del name y devuelve el total de la línea. " +
+                  "3) Suma taxes estatales y municipales en tax."
               },
               { inline_data: { mime_type: "image/jpeg", data: base64Data } }
             ]
@@ -987,8 +1048,11 @@
         state.taxTotal = Math.max(0, Number(parsed.tax) || 0);
         const rawItems = Array.isArray(parsed.items)
           ? parsed.items.map(function (it) {
-              const qty = Math.max(1, parseInt(it.qty, 10) || 1);
-              return { name: qty > 1 ? (qty + "x " + (it.name || "Ítem")) : (it.name || "Ítem"), total: Number(it.total) || 0 };
+              return {
+                name: it.name || "Ítem",
+                qty: Math.max(1, parseInt(it.qty, 10) || 1),
+                total: Number(it.total) || 0
+              };
             })
           : [];
         state.items = expandReceiptItems(rawItems);
@@ -1015,10 +1079,16 @@
         let qty = 1;
         let unitName = cleanName;
 
-        const prefixMatch = cleanName.match(/^(\d+)\s*[xX×]?\s+(.+)$/);
+        // Formato con paréntesis y arroba: ej. "Chicken Ranch Quesadilla (2 @12.99)" o "7 Up (2 @0.00)"
+        const parenAtMatch = cleanName.match(/^(.+?)\s*\(\s*(\d+)\s*@\s*[\d.,]+\s*\)$/);
+        // Formato explícito con 'x' o '×' (NO parte nombres como "3 pa mi" o "7 Up")
+        const prefixMatch = cleanName.match(/^(\d+)\s*[xX×]\s+(.+)$/);
         const suffixMatch = cleanName.match(/^(.+?)\s*[xX×]\s*(\d+)$/);
 
-        if (prefixMatch && parseInt(prefixMatch[1], 10) > 1) {
+        if (parenAtMatch && parseInt(parenAtMatch[2], 10) > 1) {
+          qty = Math.min(30, parseInt(parenAtMatch[2], 10));
+          unitName = parenAtMatch[1].trim();
+        } else if (prefixMatch && parseInt(prefixMatch[1], 10) > 1) {
           qty = Math.min(30, parseInt(prefixMatch[1], 10));
           unitName = prefixMatch[2].trim();
         } else if (suffixMatch && parseInt(suffixMatch[2], 10) > 1) {
@@ -1413,11 +1483,12 @@
         app.innerHTML =
           '<div class="card">' +
             "<h2>3. Nombres de las personas</h2>" +
-            "<p>Escribe el nombre de cada persona para identificar su resumen.</p>" +
+            "<p>Cada persona tiene su propio color para distinguirla fácilmente al asignar ítems.</p>" +
             state.people.map(function (name, i) {
+              const pColor = getPersonColor(i);
               return (
                 '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">' +
-                  '<span class="badge" style="min-width:34px;text-align:center;">' + (i + 1) + "</span>" +
+                  '<span class="badge" style="min-width:34px;text-align:center;background:' + pColor.bg + ";color:#ffffff;border-color:" + pColor.bg + ';">' + (i + 1) + "</span>" +
                   '<input type="text" data-person-idx="' + i + '" value="' + escapeHtml(name) + '" style="flex:1;min-width:0;" />' +
                 "</div>"
               );
@@ -1444,10 +1515,14 @@
                   "</div>" +
                   '<div class="chips">' +
                     state.people.map(function (p, idx) {
-                      const active = sel.indexOf(idx) !== -1 ? " active" : "";
+                      const isSelected = sel.indexOf(idx) !== -1;
+                      const pColor = getPersonColor(idx);
+                      const chipStyle = isSelected
+                        ? "background:" + pColor.bg + ";color:#ffffff;border-color:" + pColor.bg + ";"
+                        : "background:" + pColor.soft + ";color:" + pColor.bg + ";border-color:" + pColor.border + ";";
                       return (
-                        '<button type="button" class="chip' + active + '" data-assign-item="' + escapeHtml(it.id) + '" data-assign-person="' + idx + '">' +
-                          escapeHtml(p) + (active ? " ✓" : "") +
+                        '<button type="button" class="chip" style="' + chipStyle + '" data-assign-item="' + escapeHtml(it.id) + '" data-assign-person="' + idx + '">' +
+                          escapeHtml(p) + (isSelected ? " ✓" : "") +
                         "</button>"
                       );
                     }).join("") +
@@ -1542,9 +1617,9 @@
             : "<div>Sin ítems asignados</div>";
 
           return (
-            '<div class="card">' +
+            '<div class="card" style="border-left:4px solid ' + getPersonColor(i).bg + ';">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-                '<strong style="font-size:16px;">' + escapeHtml(b.name) + "</strong>" +
+                '<strong style="font-size:16px;display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:999px;background:' + getPersonColor(i).bg + ';display:inline-block;"></span>' + escapeHtml(b.name) + "</strong>" +
                 '<strong class="tabular" style="color:var(--accent);font-size:20px;">' + money(b.total) + "</strong>" +
               "</div>" +
               '<div class="items-box">' + lines + "</div>" +
@@ -1719,6 +1794,26 @@
       modal.setAttribute("aria-hidden", "true");
     }
 
+    function openUnassignedModal(unassignedItems) {
+      const modal = document.getElementById("unassignedModal");
+      const desc = document.getElementById("unassignedModalDesc");
+      const list = document.getElementById("unassignedItemsList");
+      desc.textContent = unassignedItems.length === 1
+        ? "Quedó 1 ítem sin persona asignada. Si continúas, no se sumará al total de nadie:"
+        : "Quedaron " + unassignedItems.length + " ítems sin persona asignada. Si continúas, no se sumarán al total de nadie:";
+      list.innerHTML = unassignedItems.map(function (it) {
+        return "<li><span>" + escapeHtml(it.name) + '</span><span class="tabular">' + money(it.price) + "</span></li>";
+      }).join("");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeUnassignedModal() {
+      const modal = document.getElementById("unassignedModal");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
     function initSettings() {
       let savedTheme = "teal";
       try { savedTheme = localStorage.getItem(SETTINGS_KEYS.theme) || "teal"; } catch (e) {}
@@ -1755,6 +1850,18 @@
       document.getElementById("understoodChangelogBtn").addEventListener("click", closeChangelogModal);
       changelogModal.addEventListener("click", function (e) {
         if (e.target === changelogModal) closeChangelogModal();
+      });
+
+      const unassignedModal = document.getElementById("unassignedModal");
+      document.getElementById("closeUnassignedBtn").addEventListener("click", closeUnassignedModal);
+      document.getElementById("reviewUnassignedBtn").addEventListener("click", closeUnassignedModal);
+      document.getElementById("continueUnassignedBtn").addEventListener("click", function () {
+        closeUnassignedModal();
+        state.step = 5;
+        render();
+      });
+      unassignedModal.addEventListener("click", function (e) {
+        if (e.target === unassignedModal) closeUnassignedModal();
       });
 
       document.getElementById("reloadAppBtn").addEventListener("click", function () {
@@ -1832,6 +1939,15 @@
       document.getElementById("nextBtn").addEventListener("click", function () {
         if (state.step < 7) {
           if (state.step === 2) syncPeople();
+          if (state.step === 4) {
+            const unassigned = state.items.filter(function (it) {
+              return !state.assignments[it.id] || state.assignments[it.id].length === 0;
+            });
+            if (unassigned.length > 0) {
+              openUnassignedModal(unassigned);
+              return;
+            }
+          }
           state.step++;
           render();
         } else {
