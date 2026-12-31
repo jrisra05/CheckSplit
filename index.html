@@ -471,7 +471,8 @@
 
     #tutorialModal.open,
     #changelogModal.open,
-    #unassignedModal.open {
+    #unassignedModal.open,
+    #finishModal.open {
       align-items: center;
       z-index: 70;
     }
@@ -642,7 +643,7 @@
     <div class="header-top">
       <div>
         <div class="brand-title">Split Check</div>
-        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.9</div>
+        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.10</div>
       </div>
       <div class="row">
         <button id="resetBtn" type="button" style="padding:8px 10px;font-size:12px;">Reiniciar</button>
@@ -713,7 +714,7 @@
       <div class="card" style="margin-bottom:0;">
         <strong style="font-size:16px;">Acerca de Split Check</strong>
         <div class="about-meta">
-          <div><strong>Versión:</strong> <span id="appVersionLabel">0.9</span></div>
+          <div><strong>Versión:</strong> <span id="appVersionLabel">0.10</span></div>
           <div><strong>Creado por:</strong> Israel Rivera · Generado con Gemini</div>
           <div><strong>Última actualización:</strong> 30 de diciembre de 2026</div>
         </div>
@@ -791,6 +792,23 @@
     </div>
   </div>
 
+  <!-- Modal Confirmar Finalizar (Paso 7) -->
+  <div class="modal-backdrop" id="finishModal" aria-hidden="true">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:18px;">Finalizar cuenta</strong>
+        <button type="button" id="closeFinishModalBtn">✕</button>
+      </div>
+      <p style="font-size:14px;margin-bottom:14px;">
+        ¿Quieres volver a comenzar desde cero? Se borrarán los ítems, asignaciones y datos de esta cuenta (tu API Key y color de interfaz se mantienen).
+      </p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="primary" id="confirmFinishResetBtn" style="width:100%;">Sí, volver al Paso 1 vacío</button>
+        <button type="button" class="btn-secondary-full" id="cancelFinishBtn" style="width:100%;">No, quedarme aquí</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     /* =========================================
        Utilidades y Capturador Global de Errores
@@ -824,7 +842,7 @@
     /* =========================================
        Versión, Historial y Claves de Storage
        ========================================= */
-    const APP_VERSION = "0.9";
+    const APP_VERSION = "0.10";
     const VERSION_HISTORY = [
       {
         version: "v0.1",
@@ -861,6 +879,10 @@
       {
         version: "v0.9",
         notes: "Corrección visual de los popups (Ajustes, Tutorial, Novedades y aviso de ítems sin asignar): se restauró el estilo .modal-sheet con fondo sólido, borde y sombra para máxima legibilidad."
+      },
+      {
+        version: "v0.10",
+        notes: "Modal de confirmación al pulsar Finalizar en el Paso 7: permite elegir entre quedarse en el resumen o volver al Paso 1 completamente vacío (conservando API Key y tema)."
       }
     ];
 
@@ -1825,6 +1847,30 @@
       modal.setAttribute("aria-hidden", "true");
     }
 
+    function openFinishModal() {
+      const modal = document.getElementById("finishModal");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeFinishModal() {
+      const modal = document.getElementById("finishModal");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    function resetSessionToEmptyStep1(toastMsg) {
+      state.step = 1;
+      state.items = [];
+      state.assignments = {};
+      state.photoName = "";
+      state.pendingPhotoFile = null;
+      state.taxTotal = 0;
+      state.lastDeleted = null;
+      render();
+      showToast(toastMsg || "Sesión reiniciada");
+    }
+
     function initSettings() {
       let savedTheme = "teal";
       try { savedTheme = localStorage.getItem(SETTINGS_KEYS.theme) || "teal"; } catch (e) {}
@@ -1875,10 +1921,15 @@
         if (e.target === unassignedModal) closeUnassignedModal();
       });
 
-      document.getElementById("reloadAppBtn").addEventListener("click", function () {
-        const url = new URL(window.location.href);
-        url.searchParams.set("v", String(Date.now()));
-        window.location.href = url.toString();
+      const finishModal = document.getElementById("finishModal");
+      document.getElementById("closeFinishModalBtn").addEventListener("click", closeFinishModal);
+      document.getElementById("cancelFinishBtn").addEventListener("click", closeFinishModal);
+      document.getElementById("confirmFinishResetBtn").addEventListener("click", function () {
+        closeFinishModal();
+        resetSessionToEmptyStep1("Listo para un recibo nuevo");
+      });
+      finishModal.addEventListener("click", function (e) {
+        if (e.target === finishModal) closeFinishModal();
       });
 
       document.getElementById("toggleApiKeyBtn").addEventListener("click", function () {
@@ -1929,21 +1980,32 @@
       bindAppDelegation();
 
       document.getElementById("resetBtn").addEventListener("click", function () {
-        state.step = 1;
-        state.items = [];
-        state.assignments = {};
-        state.photoName = "";
-        state.pendingPhotoFile = null;
-        state.taxTotal = 0;
-        state.lastDeleted = null;
-        render();
-        showToast("Sesión reiniciada");
+        resetSessionToEmptyStep1("Sesión reiniciada");
       });
 
       document.getElementById("prevBtn").addEventListener("click", function () {
         if (state.step > 1) {
           state.step--;
           render();
+        }
+      });
+
+      document.getElementById("nextBtn").addEventListener("click", function () {
+        if (state.step < 7) {
+          if (state.step === 2) syncPeople();
+          if (state.step === 4) {
+            const unassigned = state.items.filter(function (it) {
+              return !state.assignments[it.id] || state.assignments[it.id].length === 0;
+            });
+            if (unassigned.length > 0) {
+              openUnassignedModal(unassigned);
+              return;
+            }
+          }
+          state.step++;
+          render();
+        } else {
+          openFinishModal();
         }
       });
 
