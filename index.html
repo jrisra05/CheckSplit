@@ -12,7 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Split Check" />
   <style>
-    /* Variables y 5 temas de color (estilo La Compra) */
+    /* Variables y 6 temas de color (estilo La Compra) */
     :root {
       --bg: #f4f6f5;
       --card: #ffffff;
@@ -27,6 +27,7 @@
     :root[data-theme="orange"] { --accent: #ea580c; --accent-soft: #fff7ed; --accent-border: #fed7aa; }
     :root[data-theme="blue"]   { --accent: #2563eb; --accent-soft: #eff6ff; --accent-border: #bfdbfe; }
     :root[data-theme="purple"] { --accent: #7c3aed; --accent-soft: #f5f3ff; --accent-border: #ddd6fe; }
+    :root[data-theme="rose"]   { --accent: #e11d48; --accent-soft: #fff1f2; --accent-border: #fecdd3; }
     :root[data-theme="slate"]  { --accent: #334155; --accent-soft: #f1f5f9; --accent-border: #cbd5e1; }
 
     * {
@@ -650,7 +651,7 @@
     <div class="header-top">
       <div>
         <div class="brand-title">Split Check</div>
-        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.11</div>
+        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.12</div>
       </div>
       <div class="row">
         <button id="resetBtn" type="button" style="padding:8px 10px;font-size:12px;">Reiniciar</button>
@@ -684,15 +685,16 @@
         <button type="button" id="closeSettingsBtn">Cerrar</button>
       </div>
 
-      <!-- 1. Selector de 5 colores de interfaz -->
+      <!-- 1. Selector de 6 colores de interfaz -->
       <div class="card" style="margin-bottom:12px;">
         <strong style="font-size:14px;">Color de interfaz</strong>
-        <p style="margin:4px 0 0;font-size:12px;">Elige uno de los 5 temas. Se guarda en este dispositivo.</p>
+        <p style="margin:4px 0 0;font-size:12px;">Elige uno de los 6 temas. Se guarda en este dispositivo.</p>
         <div class="theme-grid" id="themeSwatches">
           <button type="button" class="theme-swatch" data-theme="teal" style="background:#0f766e;" title="Teal" aria-label="Tema Teal"></button>
           <button type="button" class="theme-swatch" data-theme="orange" style="background:#ea580c;" title="Naranja" aria-label="Tema Naranja"></button>
           <button type="button" class="theme-swatch" data-theme="blue" style="background:#2563eb;" title="Azul" aria-label="Tema Azul"></button>
           <button type="button" class="theme-swatch" data-theme="purple" style="background:#7c3aed;" title="Violeta" aria-label="Tema Violeta"></button>
+          <button type="button" class="theme-swatch" data-theme="rose" style="background:#e11d48;" title="Rosa" aria-label="Tema Rosa"></button>
           <button type="button" class="theme-swatch" data-theme="slate" style="background:#334155;" title="Pizarra" aria-label="Tema Pizarra"></button>
         </div>
       </div>
@@ -721,7 +723,7 @@
       <div class="card" style="margin-bottom:0;">
         <strong style="font-size:16px;">Acerca de Split Check</strong>
         <div class="about-meta">
-          <div><strong>Versión:</strong> <span id="appVersionLabel">0.11</span></div>
+          <div><strong>Versión:</strong> <span id="appVersionLabel">0.12</span></div>
           <div><strong>Creado por:</strong> Israel Rivera · Generado con Gemini</div>
           <div><strong>Última actualización:</strong> 30 de diciembre de 2026</div>
         </div>
@@ -849,7 +851,7 @@
     /* =========================================
        Versión, Historial y Claves de Storage
        ========================================= */
-    const APP_VERSION = "0.11";
+    const APP_VERSION = "0.12";
     const VERSION_HISTORY = [
       {
         version: "v0.1",
@@ -894,6 +896,10 @@
       {
         version: "v0.11",
         notes: "Se agregó el ícono oficial CheckSplit_LOGO.png como favicon y apple-touch-icon, y se eliminó un listener duplicado en el botón Finalizar/Siguiente."
+      },
+      {
+        version: "v0.12",
+        notes: "Se añadió el sexto color de interfaz (Rosa / Rose) en Ajustes."
       }
     ];
 
@@ -1123,9 +1129,7 @@
         let qty = 1;
         let unitName = cleanName;
 
-        // Formato con paréntesis y arroba: ej. "Chicken Ranch Quesadilla (2 @12.99)" o "7 Up (2 @0.00)"
         const parenAtMatch = cleanName.match(/^(.+?)\s*\(\s*(\d+)\s*@\s*[\d.,]+\s*\)$/);
-        // Formato explícito con 'x' o '×' (NO parte nombres como "3 pa mi" o "7 Up")
         const prefixMatch = cleanName.match(/^(\d+)\s*[xX×]\s+(.+)$/);
         const suffixMatch = cleanName.match(/^(.+?)\s*[xX×]\s*(\d+)$/);
 
@@ -1318,7 +1322,7 @@
         const sub = subtotals[i];
         const ratio = totalSubtotal > 0 ? sub / totalSubtotal : 0;
         const tax = taxTotal * ratio;
-        const tip = sub * tipFactor; // Estrictamente sobre el subtotal SIN tax
+        const tip = sub * tipFactor;
         const total = sub + tax + tip;
         return {
           name: (name || "").trim() || ("Persona " + (i + 1)),
@@ -1768,10 +1772,10 @@
     }
 
     /* =========================================
-       Ajustes (5 Temas, API Key y Versiones)
+       Ajustes (6 Temas, API Key y Versiones)
        ========================================= */
     function applyTheme(themeName) {
-      const valid = ["teal", "orange", "blue", "purple", "slate"];
+      const valid = ["teal", "orange", "blue", "purple", "rose", "slate"];
       const chosen = valid.indexOf(themeName) !== -1 ? themeName : "teal";
       document.documentElement.setAttribute("data-theme", chosen);
       try { localStorage.setItem(SETTINGS_KEYS.theme, chosen); } catch (e) {}
