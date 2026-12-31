@@ -440,11 +440,11 @@
       border: none;
     }
 
-    /* Modal de Ajustes (parecido a La Compra) */
+    /* Modal de Ajustes y Popups */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.65);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -454,6 +454,19 @@
 
     .modal-backdrop.open {
       display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
     }
 
     #tutorialModal.open,
@@ -543,12 +556,6 @@
       color: var(--text);
     }
 
-    #tutorialModal.open,
-    #changelogModal.open {
-      align-items: center;
-      z-index: 70;
-    }
-
     .about-meta {
       font-size: 13px;
       color: var(--text);
@@ -635,7 +642,7 @@
     <div class="header-top">
       <div>
         <div class="brand-title">Split Check</div>
-        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.8</div>
+        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.9</div>
       </div>
       <div class="row">
         <button id="resetBtn" type="button" style="padding:8px 10px;font-size:12px;">Reiniciar</button>
@@ -706,7 +713,7 @@
       <div class="card" style="margin-bottom:0;">
         <strong style="font-size:16px;">Acerca de Split Check</strong>
         <div class="about-meta">
-          <div><strong>Versión:</strong> <span id="appVersionLabel">0.8</span></div>
+          <div><strong>Versión:</strong> <span id="appVersionLabel">0.9</span></div>
           <div><strong>Creado por:</strong> Israel Rivera · Generado con Gemini</div>
           <div><strong>Última actualización:</strong> 30 de diciembre de 2026</div>
         </div>
@@ -817,7 +824,7 @@
     /* =========================================
        Versión, Historial y Claves de Storage
        ========================================= */
-    const APP_VERSION = "0.8";
+    const APP_VERSION = "0.9";
     const VERSION_HISTORY = [
       {
         version: "v0.1",
@@ -850,6 +857,10 @@
       {
         version: "v0.8",
         notes: "Aviso (disclaimer) al pasar del Paso 4 al 5 si quedan ítems sin asignar, colores distintos por persona independientes del tema, corrección de falsos desgloses en nombres con números (ej. '3 pa mi', '7 Up') y soporte para formato con paréntesis '(2 @precio)'."
+      },
+      {
+        version: "v0.9",
+        notes: "Corrección visual de los popups (Ajustes, Tutorial, Novedades y aviso de ítems sin asignar): se restauró el estilo .modal-sheet con fondo sólido, borde y sombra para máxima legibilidad."
       }
     ];
 
