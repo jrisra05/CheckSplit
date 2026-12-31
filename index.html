@@ -2,9 +2,10 @@
 <html lang="es" data-theme="teal">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Split Check · DivideCuenta</title>
   <style>
+    /* Variables y 5 temas de color (estilo La Compra) */
     :root {
       --bg: #f4f6f5;
       --card: #ffffff;
@@ -21,59 +22,100 @@
     :root[data-theme="purple"] { --accent: #7c3aed; --accent-soft: #f5f3ff; --accent-border: #ddd6fe; }
     :root[data-theme="slate"]  { --accent: #334155; --accent-soft: #f1f5f9; --accent-border: #cbd5e1; }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
     }
+
     header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 20;
     }
+
     .header-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      max-width: 640px;
+      margin: 0 auto;
     }
-    .brand-sub { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
     .progress {
       height: 6px;
       background: var(--border);
       border-radius: 999px;
-      margin-top: 8px;
+      margin: 10px auto 0;
       overflow: hidden;
+      max-width: 640px;
     }
+
     .progress > div {
       height: 100%;
       background: var(--accent);
-      transition: width .2s ease;
+      border-radius: 999px;
+      transition: width 0.2s ease;
     }
+
     main {
       flex: 1;
-      padding: 16px;
+      padding: 16px 16px 24px;
       max-width: 640px;
       width: 100%;
       margin: 0 auto;
     }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 16px;
       margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
-    h2 { margin: 0 0 6px; font-size: 20px; }
-    p { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.45; }
+
+    h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
     button, .upload-btn {
       display: inline-flex;
       align-items: center;
@@ -83,136 +125,321 @@
       background: var(--card);
       color: var(--text);
       padding: 10px 14px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
     }
-    .primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    button:active, .upload-btn:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
     .soft {
       background: var(--accent-soft);
       color: var(--accent);
       border-color: var(--accent-border);
     }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    input, select {
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input {
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
       font-size: 14px;
-      background: #fff;
+      background: #ffffff;
       color: var(--text);
+      outline: none;
     }
 
-    /* Swipe-to-delete + tarjeta de 2 líneas */
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Swipe-to-delete + Tarjetas de 2 líneas */
     .swipe-wrap {
       position: relative;
       overflow: hidden;
-      border-radius: 12px;
-      margin-bottom: 8px;
+      border-radius: 14px;
+      margin-bottom: 10px;
       background: #dc2626;
+      border: 1px solid var(--border);
     }
+
     .swipe-bg {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding-right: 16px;
-      color: #fff;
+      padding-right: 18px;
+      color: #ffffff;
       font-weight: 700;
       font-size: 13px;
+      pointer-events: none;
     }
+
     .item-card {
       position: relative;
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
+      border-radius: 13px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
       touch-action: pan-y;
+      will-change: transform;
       transition: transform 0.18s ease;
     }
+
+    .assign-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: var(--card);
+    }
+
+    .assign-card.assigned {
+      border-color: var(--accent-border);
+    }
+
     .item-top {
       display: flex;
       align-items: center;
-      gap: 8px;
+      width: 100%;
     }
+
     .item-name {
       flex: 1;
       min-width: 0;
+      width: 100%;
       border: none;
+      border-bottom: 1px solid transparent;
+      border-radius: 0;
       background: transparent;
       font-size: 15px;
       font-weight: 600;
       padding: 2px 0;
       color: var(--text);
     }
+
+    .item-name:focus {
+      border-bottom-color: var(--accent);
+    }
+
     .item-bottom {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
+
     .item-price {
-      width: 96px;
+      width: 98px;
       text-align: right;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
       padding: 7px 10px;
+    }
+
+    .split-btn {
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #334155;
+      border-color: #e2e8f0;
     }
 
     .item-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       gap: 10px;
       padding: 10px 0;
       border-bottom: 1px solid var(--border);
     }
-    .item-row:last-child { border-bottom: 0; }
-    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .chip { padding: 6px 10px; border-radius: 999px; font-size: 12px; }
-    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .item-row:last-child {
+      border-bottom: 0;
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .chip {
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .person-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 10px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .person-stat {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+    }
+
+    .person-stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 2px;
+    }
+
+    .person-stat strong {
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .items-box {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .items-box-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 0;
+    }
+
+    .grand-card {
+      background: #14201b;
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 13px;
+    }
+
+    .grand-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      color: #cbd5e1;
+    }
+
+    .grand-total {
+      display: flex;
+      justify-content: space-between;
+      padding-top: 8px;
+      margin-top: 6px;
+      border-top: 1px solid #334155;
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+    }
 
     footer {
       background: var(--card);
       border-top: 1px solid var(--border);
-      padding: 12px 16px;
-      display: flex;
-      gap: 10px;
+      padding: 12px 16px max(12px, env(safe-area-inset-bottom));
       position: sticky;
       bottom: 0;
-      z-index: 10;
+      z-index: 20;
     }
-    footer button { flex: 1; }
 
+    .footer-inner {
+      display: flex;
+      gap: 10px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .footer-inner button {
+      flex: 1;
+      padding: 12px 14px;
+    }
+
+    /* Toast */
     .toast {
       position: fixed;
-      bottom: 76px;
+      bottom: 80px;
       left: 50%;
       transform: translateX(-50%);
       background: #14201b;
-      color: #fff;
+      color: #ffffff;
       padding: 10px 14px;
       border-radius: 999px;
       font-size: 13px;
+      font-weight: 600;
       display: none;
       align-items: center;
       gap: 10px;
       z-index: 60;
       max-width: 92vw;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
     }
+
     .toast button {
       padding: 4px 10px;
       font-size: 12px;
       border-radius: 999px;
-      background: #fff;
+      background: #ffffff;
       color: #14201b;
       border: none;
     }
 
-    /* Modal de Ajustes */
+    /* Modal de Ajustes (parecido a La Compra) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -223,7 +450,11 @@
       z-index: 50;
       padding: 12px;
     }
-    .modal-backdrop.open { display: flex; }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
     .modal-sheet {
       background: var(--card);
       color: var(--text);
@@ -236,50 +467,106 @@
       padding: 18px;
       box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
     }
-    .theme-grid { display: flex; gap: 10px; margin-top: 8px; }
+
+    .theme-grid {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
     .theme-swatch {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: 999px;
       border: 3px solid transparent;
       cursor: pointer;
       padding: 0;
     }
-    .theme-swatch.active { border-color: #14201b; transform: scale(1.06); }
+
+    .theme-swatch.active {
+      border-color: #14201b;
+      transform: scale(1.08);
+    }
+
     .version-list {
       font-size: 13px;
       color: var(--muted);
       padding-left: 18px;
       margin: 8px 0 0;
     }
-    .version-list li { margin-bottom: 6px; }
+
+    .version-list li {
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .tip-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .counter-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .counter-btn {
+      width: 48px;
+      height: 48px;
+      font-size: 22px;
+      font-weight: 800;
+      border-radius: 14px;
+    }
+
+    .counter-input {
+      width: 84px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      padding: 8px;
+    }
   </style>
 </head>
 <body>
+  <!-- Header sticky -->
   <header>
     <div class="header-top">
       <div>
-        <strong>Split Check</strong>
-        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.1</div>
+        <div class="brand-title">Split Check</div>
+        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.3</div>
       </div>
       <div class="row">
         <button id="resetBtn" type="button" style="padding:8px 10px;font-size:12px;">Reiniciar</button>
         <button id="settingsBtn" type="button" aria-label="Ajustes" style="padding:8px 10px;">⚙️</button>
       </div>
     </div>
-    <div class="progress"><div id="progressBar" style="width:14%"></div></div>
+    <div class="progress"><div id="progressBar" style="width:14.28%"></div></div>
   </header>
 
+  <!-- Contenido principal -->
   <main id="app">
     <div class="card"><strong>Cargando Split Check...</strong></div>
   </main>
-  <div class="toast" id="toast"></div>
 
+  <!-- Toast con soporte de Deshacer -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Navegación inferior -->
   <footer>
-    <button id="prevBtn" type="button">Anterior</button>
-    <button id="nextBtn" class="primary" type="button">Siguiente</button>
+    <div class="footer-inner">
+      <button id="prevBtn" type="button">Anterior</button>
+      <button id="nextBtn" class="primary" type="button">Siguiente</button>
+    </div>
   </footer>
 
+  <!-- Modal de Ajustes (parecido a La Compra) -->
   <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
     <div class="modal-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
@@ -287,22 +574,24 @@
         <button type="button" id="closeSettingsBtn">Cerrar</button>
       </div>
 
+      <!-- 1. Selector de 5 colores de interfaz -->
       <div class="card" style="margin-bottom:12px;">
         <strong style="font-size:14px;">Color de interfaz</strong>
-        <p style="margin:4px 0 0;font-size:12px;">Se aplica al instante y se guarda en este dispositivo.</p>
+        <p style="margin:4px 0 0;font-size:12px;">Elige uno de los 5 temas. Se guarda en este dispositivo.</p>
         <div class="theme-grid" id="themeSwatches">
-          <button type="button" class="theme-swatch" data-theme="teal" style="background:#0f766e;" title="Verde Teal"></button>
-          <button type="button" class="theme-swatch" data-theme="orange" style="background:#ea580c;" title="Naranja"></button>
-          <button type="button" class="theme-swatch" data-theme="blue" style="background:#2563eb;" title="Azul"></button>
-          <button type="button" class="theme-swatch" data-theme="purple" style="background:#7c3aed;" title="Violeta"></button>
-          <button type="button" class="theme-swatch" data-theme="slate" style="background:#334155;" title="Gris Pizarra"></button>
+          <button type="button" class="theme-swatch" data-theme="teal" style="background:#0f766e;" title="Teal" aria-label="Tema Teal"></button>
+          <button type="button" class="theme-swatch" data-theme="orange" style="background:#ea580c;" title="Naranja" aria-label="Tema Naranja"></button>
+          <button type="button" class="theme-swatch" data-theme="blue" style="background:#2563eb;" title="Azul" aria-label="Tema Azul"></button>
+          <button type="button" class="theme-swatch" data-theme="purple" style="background:#7c3aed;" title="Violeta" aria-label="Tema Violeta"></button>
+          <button type="button" class="theme-swatch" data-theme="slate" style="background:#334155;" title="Pizarra" aria-label="Tema Pizarra"></button>
         </div>
       </div>
 
+      <!-- 2. API Key de Gemini en localStorage -->
       <div class="card" style="margin-bottom:12px;">
         <strong style="font-size:14px;">API de Gemini (Escaneo de recibos)</strong>
         <p style="margin:4px 0 8px;font-size:12px;">
-          Se guarda solo en tu navegador (<code>localStorage</code>). Nunca se sube a GitHub.
+          Se guarda únicamente en tu navegador (<code>localStorage</code>). Nunca se sube a GitHub.
         </p>
         <input id="apiKeyInput" type="password" placeholder="AIza..." style="width:100%;margin-bottom:8px;" autocomplete="off" />
         <div class="row">
@@ -312,10 +601,11 @@
         <div id="apiKeyStatus" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
       </div>
 
+      <!-- 3. Acerca de Split Check -->
       <div class="card" style="margin-bottom:0;">
         <strong style="font-size:14px;">Acerca de Split Check</strong>
         <p style="margin:4px 0 4px;font-size:13px;">
-          Versión actual: <strong id="appVersionLabel">v0.1</strong>
+          Versión actual: <strong id="appVersionLabel">v0.3</strong>
         </p>
         <ul class="version-list" id="versionHistoryList"></ul>
       </div>
@@ -323,38 +613,62 @@
   </div>
 
   <script>
+    /* =========================================
+       Utilidades y Capturador Global de Errores
+       ========================================= */
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
     function showFatalError(msg) {
       const app = document.getElementById("app");
       if (!app) return;
-      app.innerHTML = `
-        <div class="card" style="border-color:#dc2626;">
-          <strong style="color:#dc2626;">Error de ejecución</strong>
-          <p style="margin-top:8px;word-break:break-word;">${String(msg)}</p>
-        </div>
-      `;
+      app.innerHTML =
+        '<div class="card" style="border-color:#dc2626;">' +
+          '<strong style="color:#dc2626;">Error de ejecución</strong>' +
+          '<p style="margin-top:8px;word-break:break-word;color:#991b1b;">' + escapeHtml(String(msg)) + "</p>" +
+        "</div>";
     }
 
-    window.addEventListener("error", (e) => {
-      showFatalError(`${e.message || "Error"} (línea ${e.lineno || "?"})`);
+    window.addEventListener("error", function (e) {
+      showFatalError((e.message || "Error") + " (línea " + (e.lineno || "?") + ")");
     });
 
-    window.addEventListener("unhandledrejection", (e) => {
-      showFatalError(e.reason?.message || e.reason || "Promesa rechazada");
+    window.addEventListener("unhandledrejection", function (e) {
+      showFatalError((e.reason && e.reason.message) || e.reason || "Promesa rechazada");
     });
 
-    const APP_VERSION = "v0.1";
+    /* =========================================
+       Versión, Historial y Claves de Storage
+       ========================================= */
+    const APP_VERSION = "v0.3";
     const VERSION_HISTORY = [
       {
         version: "v0.1",
-        date: "2026-12-30",
-        notes: "Base inicial: flujo de 7 pasos, ejemplo de Chili's Los Colobos, desglose automático x2/x3, swipe para borrar con Deshacer, propina sobre subtotal sin tax, copia individual por persona y Ajustes (5 temas + API Key local)."
+        notes: "Base inicial: flujo de 7 pasos, ejemplo de Chili's Los Colobos, desglose automático x2/x3, swipe para borrar con Deshacer y resumen individual."
+      },
+      {
+        version: "v0.2",
+        notes: "Corrección de SyntaxError y delegación de eventos segura con data-* y escapeHtml."
+      },
+      {
+        version: "v0.3",
+        notes: "Versión consolidada y verificada en canvas HTML lista para GitHub Pages."
       }
     ];
+
     const SETTINGS_KEYS = {
       theme: "splitcheck_theme",
       apiKey: "splitcheck_gemini_api_key"
     };
 
+    /* =========================================
+       Estado y Recibo de Ejemplo (Chili's)
+       ========================================= */
     const state = {
       step: 1,
       peopleCount: 7,
@@ -367,26 +681,31 @@
       lastDeleted: null
     };
 
+    // Recibo real Chili's Los Colobos (Carolina PR) — Tax: $9.17 State + $1.53 City = $10.70
     const sampleReceipt = {
       guests: 7,
-      tax: 10.70, // 9.17 (6% State Tax) + 1.53 (1% City Tax)
-      rawItems: [
-        { name: "2x Non-Beverage", total: 0.00 },
-        { name: "Botella Agua 16oz", total: 2.99 },
-        { name: "Jugo China", total: 2.99 },
-        { name: "Lemonade", total: 2.99 },
-        { name: "3 pa mi", total: 14.99 },
-        { name: "2x 7 Up", total: 0.00 },
-        { name: "3 pa mi", total: 14.99 },
-        { name: "2x Chips & Salsa", total: 0.00 },
-        { name: "2x 3PM BABY RIBS", total: 0.00 },
-        { name: "Parmesan Crusted Chicken", total: 16.99 },
-        { name: "NY Southwest Pico", total: 38.00 },
-        { name: "Chicken Ranch Quesadilla", total: 12.99 },
-        { name: "Chicken Ranch Quesadilla", total: 12.99 },
-        { name: "Beef Quesadilla", total: 25.98 },
-        { name: "Quesadilla Explosion Sala", total: 13.99 },
-        { name: "7 Up", total: 15.99 }
+      tax: 10.70,
+      items: [
+        { name: "Non-Beverage", price: 0.00 },
+        { name: "Non-Beverage", price: 0.00 },
+        { name: "Botella Agua 16oz", price: 2.99 },
+        { name: "Jugo China", price: 2.99 },
+        { name: "Lemonade", price: 2.99 },
+        { name: "3 pa mi", price: 14.99 },
+        { name: "7 Up", price: 0.00 },
+        { name: "7 Up", price: 0.00 },
+        { name: "3 pa mi", price: 14.99 },
+        { name: "Chips & Salsa", price: 0.00 },
+        { name: "Chips & Salsa", price: 0.00 },
+        { name: "3PM BABY RIBS", price: 0.00 },
+        { name: "3PM BABY RIBS", price: 0.00 },
+        { name: "Parmesan Crusted Chicken", price: 16.99 },
+        { name: "NY Southwest Pico", price: 38.00 },
+        { name: "Chicken Ranch Quesadilla", price: 12.99 },
+        { name: "Chicken Ranch Quesadilla", price: 12.99 },
+        { name: "Beef Quesadilla", price: 25.98 },
+        { name: "Quesadilla Explosion Sala", price: 13.99 },
+        { name: "7 Up", price: 15.99 }
       ]
     };
 
@@ -398,15 +717,7 @@
       return "$" + (Number(n) || 0).toFixed(2);
     }
 
-    function escapeAttr(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&")
-        .replace(/"/g, """)
-        .replace(/</g, "<")
-        .replace(/>/g, ">");
-    }
-
-    function showToast(msg, undoFn = null) {
+    function showToast(msg, undoFn) {
       const el = document.getElementById("toast");
       if (!el) return;
       el.innerHTML = "";
@@ -414,53 +725,59 @@
       span.textContent = msg;
       el.appendChild(span);
 
-      if (undoFn) {
+      if (typeof undoFn === "function") {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = "Deshacer";
-        btn.onclick = () => {
+        btn.addEventListener("click", function () {
           el.style.display = "none";
           undoFn();
-        };
+        });
         el.appendChild(btn);
       }
 
       el.style.display = "flex";
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => { el.style.display = "none"; }, undoFn ? 4000 : 2200);
+      showToast._t = setTimeout(function () {
+        el.style.display = "none";
+      }, undoFn ? 4000 : 2400);
     }
 
+    /* =========================================
+       Desglose Automático y Operaciones de Ítem
+       ========================================= */
     function expandReceiptItems(rawItems) {
       const result = [];
-      for (const raw of rawItems) {
-        const cleanName = String(raw.name || "Ítem").trim();
-        const total = Number(raw.total) || 0;
+      for (let i = 0; i < rawItems.length; i++) {
+        const raw = rawItems[i];
+        const cleanName = String((raw && raw.name) || "Ítem").trim();
+        const total = Number(raw && (raw.total != null ? raw.total : raw.price)) || 0;
         let qty = 1;
         let unitName = cleanName;
 
-        const prefixMatch = cleanName.match(/^(\d+)\s*[xX]?\s+(.+)$/);
-        const suffixMatch = cleanName.match(/^(.+?)\s*[xX](\d+)$/);
+        const prefixMatch = cleanName.match(/^(\d+)\s*[xX×]?\s+(.+)$/);
+        const suffixMatch = cleanName.match(/^(.+?)\s*[xX×]\s*(\d+)$/);
 
-        if (prefixMatch) {
-          qty = Math.max(1, parseInt(prefixMatch[1], 10));
+        if (prefixMatch && parseInt(prefixMatch[1], 10) > 1) {
+          qty = Math.min(30, parseInt(prefixMatch[1], 10));
           unitName = prefixMatch[2].trim();
-        } else if (suffixMatch) {
-          qty = Math.max(1, parseInt(suffixMatch[2], 10));
+        } else if (suffixMatch && parseInt(suffixMatch[2], 10) > 1) {
+          qty = Math.min(30, parseInt(suffixMatch[2], 10));
           unitName = suffixMatch[1].trim();
-        } else if (Number(raw.qty) > 1) {
-          qty = parseInt(raw.qty, 10);
+        } else if (raw && Number(raw.qty) > 1) {
+          qty = Math.min(30, parseInt(raw.qty, 10));
         }
 
+        const totalCents = Math.round(total * 100);
         if (qty > 1) {
-          const cents = Math.round(total * 100);
-          const base = Math.floor(cents / qty);
-          const rem = cents - base * qty;
-          for (let i = 0; i < qty; i++) {
-            const itemCents = base + (i === qty - 1 ? rem : 0);
+          const baseCents = Math.floor(totalCents / qty);
+          const remainder = totalCents - baseCents * qty;
+          for (let j = 0; j < qty; j++) {
+            const itemCents = baseCents + (j === qty - 1 ? remainder : 0);
             result.push({ id: uid(), name: unitName, price: itemCents / 100 });
           }
         } else {
-          result.push({ id: uid(), name: unitName, price: total });
+          result.push({ id: uid(), name: unitName, price: totalCents / 100 });
         }
       }
       return result;
@@ -468,20 +785,25 @@
 
     function loadSample() {
       state.peopleCount = sampleReceipt.guests;
-      state.people = Array.from({ length: sampleReceipt.guests }, (_, i) => `Persona ${i + 1}`);
+      state.people = Array.from({ length: sampleReceipt.guests }, function (_, i) {
+        return "Persona " + (i + 1);
+      });
       state.taxTotal = sampleReceipt.tax;
-      state.items = expandReceiptItems(sampleReceipt.rawItems);
+      state.items = sampleReceipt.items.map(function (it) {
+        return { id: uid(), name: it.name, price: it.price };
+      });
       state.assignments = {};
-      showToast("Ejemplo Chili's Colobos cargado");
+      state.photoName = "Recibo Chili's Los Colobos";
+      showToast("Ejemplo Chili's cargado (7 personas · Tax $10.70)");
       render();
     }
 
     function splitItemManually(itemId, count) {
       const n = Math.max(2, parseInt(count, 10) || 2);
-      const idx = state.items.findIndex(i => i.id === itemId);
+      const idx = state.items.findIndex(function (i) { return i.id === itemId; });
       if (idx === -1) return;
       const target = state.items[idx];
-      const cents = Math.round(target.price * 100);
+      const cents = Math.round((Number(target.price) || 0) * 100);
       const base = Math.floor(cents / n);
       const rem = cents - base * n;
       const replacements = [];
@@ -493,363 +815,587 @@
         });
       }
       delete state.assignments[itemId];
-      state.items.splice(idx, 1, ...replacements);
+      state.items.splice.apply(state.items, [idx, 1].concat(replacements));
+      showToast("Ítem separado en " + n + " unidades");
       render();
     }
 
     function deleteItemWithUndo(itemId) {
-      const idx = state.items.findIndex(i => i.id === itemId);
+      const idx = state.items.findIndex(function (i) { return i.id === itemId; });
       if (idx === -1) return;
       const removed = state.items[idx];
-      const removedAssign = state.assignments[itemId];
+      const removedAssign = state.assignments[itemId] ? state.assignments[itemId].slice() : null;
       state.items.splice(idx, 1);
       delete state.assignments[itemId];
       state.lastDeleted = { item: removed, index: idx, assignment: removedAssign };
       render();
-      showToast(`Eliminado: ${removed.name}`, () => {
+      showToast("Eliminado: " + removed.name, function () {
         if (!state.lastDeleted) return;
-        const { item, index, assignment } = state.lastDeleted;
-        state.items.splice(index, 0, item);
-        if (assignment) state.assignments[item.id] = assignment;
+        const saved = state.lastDeleted;
+        const insertAt = Math.min(saved.index, state.items.length);
+        state.items.splice(insertAt, 0, saved.item);
+        if (saved.assignment) {
+          state.assignments[saved.item.id] = saved.assignment;
+        }
         state.lastDeleted = null;
         render();
+        showToast("Ítem restaurado");
       });
     }
 
     function attachSwipeToDelete(el, onDelete) {
       let startX = 0;
+      let startY = 0;
       let currentX = 0;
       let dragging = false;
+      let isHorizontal = null;
 
-      el.addEventListener("touchstart", (e) => {
-        if (e.target.closest("input, button")) return;
+      el.addEventListener("touchstart", function (e) {
+        if (e.target.closest("button")) return;
         startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        currentX = 0;
         dragging = true;
+        isHorizontal = null;
         el.style.transition = "none";
       }, { passive: true });
 
-      el.addEventListener("touchmove", (e) => {
+      el.addEventListener("touchmove", function (e) {
         if (!dragging) return;
         const dx = e.touches[0].clientX - startX;
-        currentX = Math.min(0, Math.max(-120, dx));
-        el.style.transform = `translateX(${currentX}px)`;
+        const dy = e.touches[0].clientY - startY;
+
+        if (isHorizontal === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+          isHorizontal = Math.abs(dx) > Math.abs(dy);
+        }
+        if (!isHorizontal) return;
+
+        currentX = Math.min(0, Math.max(-130, dx));
+        el.style.transform = "translateX(" + currentX + "px)";
       }, { passive: true });
 
-      el.addEventListener("touchend", () => {
+      function endDrag() {
         if (!dragging) return;
         dragging = false;
         el.style.transition = "transform 0.18s ease";
-        if (currentX < -75) {
-          el.style.transform = "translateX(-100%)";
+        if (isHorizontal && currentX < -75) {
+          el.style.transform = "translateX(-105%)";
           setTimeout(onDelete, 160);
         } else {
           el.style.transform = "translateX(0)";
         }
         currentX = 0;
-      });
+        isHorizontal = null;
+      }
+
+      el.addEventListener("touchend", endDrag);
+      el.addEventListener("touchcancel", endDrag);
     }
 
+    function syncPeople() {
+      const n = Math.max(1, Math.min(20, parseInt(state.peopleCount, 10) || 1));
+      state.peopleCount = n;
+      state.people = Array.from({ length: n }, function (_, i) {
+        return state.people[i] || ("Persona " + (i + 1));
+      });
+      const keys = Object.keys(state.assignments);
+      for (let i = 0; i < keys.length; i++) {
+        const id = keys[i];
+        state.assignments[id] = (state.assignments[id] || []).filter(function (pIdx) {
+          return pIdx < n;
+        });
+      }
+    }
+
+    /* =========================================
+       Cálculos (Propina estrictamente sin tax)
+       ========================================= */
     function computeTotals() {
-      const subtotals = state.people.map(() => 0);
-      const personItems = state.people.map(() => []);
+      syncPeople();
+      const subtotals = state.people.map(function () { return 0; });
+      const personItems = state.people.map(function () { return []; });
       let totalSubtotal = 0;
 
-      for (const item of state.items) {
+      for (let i = 0; i < state.items.length; i++) {
+        const item = state.items[i];
         const assigned = state.assignments[item.id] || [];
         if (!assigned.length) continue;
-        const share = item.price / assigned.length;
-        totalSubtotal += item.price;
-        for (const pIdx of assigned) {
+        const price = Number(item.price) || 0;
+        const share = price / assigned.length;
+        totalSubtotal += price;
+        for (let j = 0; j < assigned.length; j++) {
+          const pIdx = assigned[j];
           if (subtotals[pIdx] !== undefined) {
             subtotals[pIdx] += share;
             personItems[pIdx].push({
               name: item.name,
-              share,
+              share: share,
               sharedCount: assigned.length
             });
           }
         }
       }
 
-      const tipFactor = (Number(state.tipPercent) || 0) / 100;
-      const breakdown = state.people.map((name, i) => {
+      const taxTotal = Math.max(0, Number(state.taxTotal) || 0);
+      const tipPct = Math.max(0, Number(state.tipPercent) || 0);
+      const tipFactor = tipPct / 100;
+
+      const breakdown = state.people.map(function (name, i) {
         const sub = subtotals[i];
         const ratio = totalSubtotal > 0 ? sub / totalSubtotal : 0;
-        const tax = state.taxTotal * ratio;
-        const tip = sub * tipFactor;
+        const tax = taxTotal * ratio;
+        const tip = sub * tipFactor; // Estrictamente sobre el subtotal SIN tax
         const total = sub + tax + tip;
-        return { name, sub, tax, tip, total, items: personItems[i] };
+        return {
+          name: (name || "").trim() || ("Persona " + (i + 1)),
+          sub: sub,
+          tax: tax,
+          tip: tip,
+          total: total,
+          items: personItems[i]
+        };
       });
 
-      return { totalSubtotal, breakdown };
+      const totalTax = breakdown.reduce(function (a, b) { return a + b.tax; }, 0);
+      const totalTip = breakdown.reduce(function (a, b) { return a + b.tip; }, 0);
+      const grandTotal = totalSubtotal + totalTax + totalTip;
+
+      return {
+        totalSubtotal: totalSubtotal,
+        totalTax: totalTax,
+        totalTip: totalTip,
+        grandTotal: grandTotal,
+        breakdown: breakdown
+      };
     }
 
     function personSummaryText(b) {
-      const lines = b.items.map(it =>
-        `- ${it.name}${it.sharedCount > 1 ? ` (÷${it.sharedCount})` : ""}: ${money(it.share)}`
-      );
+      const lines = b.items.length
+        ? b.items.map(function (it) {
+            return "- " + it.name + (it.sharedCount > 1 ? " (÷" + it.sharedCount + ")" : "") + ": " + money(it.share);
+          })
+        : ["- Sin ítems asignados"];
+
       return [
-        `*${b.name}*`,
-        ...(lines.length ? lines : ["- Sin ítems asignados"]),
-        `Subtotal: ${money(b.sub)}`,
-        `Tax/IVU: ${money(b.tax)}`,
-        `Propina (${state.tipPercent}%): ${money(b.tip)}`,
-        `*Total: ${money(b.total)}*`
+        "*" + b.name + "*",
+        lines.join("\n"),
+        "Subtotal: " + money(b.sub),
+        "Tax/IVU: " + money(b.tax),
+        "Propina (" + state.tipPercent + "%): " + money(b.tip),
+        "*Total: " + money(b.total) + "*"
       ].join("\n");
     }
 
+    function copyTextFallback(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+
+    function copySummaryForPerson(b) {
+      const text = personSummaryText(b);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast("Resumen de " + b.name + " copiado");
+          }).catch(function () {
+            copyTextFallback(text);
+            showToast("Resumen de " + b.name + " copiado");
+          });
+        } else {
+          copyTextFallback(text);
+          showToast("Resumen de " + b.name + " copiado");
+        }
+      } catch (err) {
+        copyTextFallback(text);
+        showToast("Resumen de " + b.name + " copiado");
+      }
+    }
+
+    /* =========================================
+       Renderizado de los 7 Pasos
+       ========================================= */
     function renderStep(app) {
       if (state.step === 1) {
-        const subtotal = state.items.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
-        app.innerHTML = `
-          <div class="card">
-            <h2>1. Foto del recibo</h2>
-            <p>Un solo botón para abrir cámara, fototeca o archivos en iOS.</p>
-            <div class="row">
-              <label class="upload-btn primary" style="flex:1;">
-                Subir o tomar foto
-                <input id="photoInput" type="file" accept="image/*" style="display:none;" />
-              </label>
-              <button type="button" class="soft" id="sampleBtn">Cargar ejemplo</button>
-            </div>
-            ${state.photoName ? `<div style="margin-top:8px;font-size:12px;color:var(--accent);">Archivo seleccionado: ${escapeAttr(state.photoName)}</div>` : ""}
-          </div>
+        const subtotal = state.items.reduce(function (acc, it) {
+          return acc + (Number(it.price) || 0);
+        }, 0);
 
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <strong>Ítems (${state.items.length})</strong>
-              <span class="soft" style="padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;">Subtotal: ${money(subtotal)}</span>
-            </div>
-            <p style="font-size:12px;">Desliza un ítem hacia la izquierda para borrarlo.</p>
-            <div id="itemsList">
-              ${state.items.length ? state.items.map(it => `
-                <div class="swipe-wrap" data-id="${it.id}">
-                  <div class="swipe-bg">Eliminar</div>
-                  <div class="item-card">
-                    <div class="item-top">
-                      <input class="item-name" data-edit-name="${it.id}" value="${escapeAttr(it.name)}" />
-                    </div>
-                    <div class="item-bottom">
-                      <button type="button" onclick="splitItemManually('${it.id}', 2)">Separar ÷2</button>
-                      <input class="item-price" data-edit-price="${it.id}" type="number" step="0.01" value="${Number(it.price).toFixed(2)}" />
-                    </div>
-                  </div>
-                </div>
-              `).join("") : `<p>No hay ítems todavía. Carga el ejemplo o agrega uno abajo.</p>`}
-            </div>
-            <div class="row" style="margin-top:12px;">
-              <input id="newItemName" placeholder="Ej. 2x Empanadillas" style="flex:2;min-width:140px;" />
-              <input id="newItemPrice" type="number" step="0.01" placeholder="0.00" style="width:96px;" />
-              <button type="button" class="primary" id="addItemBtn">Agregar</button>
-            </div>
-          </div>
-        `;
+        const itemsHtml = state.items.length
+          ? state.items.map(function (it) {
+              return (
+                '<div class="swipe-wrap" data-swipe-id="' + escapeHtml(it.id) + '">' +
+                  '<div class="swipe-bg">Eliminar</div>' +
+                  '<div class="item-card">' +
+                    '<div class="item-top">' +
+                      '<input class="item-name" type="text" data-edit-name="' + escapeHtml(it.id) + '" value="' + escapeHtml(it.name) + '" aria-label="Nombre del ítem" />' +
+                    "</div>" +
+                    '<div class="item-bottom">' +
+                      '<button type="button" class="split-btn" data-split-id="' + escapeHtml(it.id) + '">Separar ÷2</button>' +
+                      '<input class="item-price" type="number" step="0.01" min="0" data-edit-price="' + escapeHtml(it.id) + '" value="' + Number(it.price).toFixed(2) + '" aria-label="Precio del ítem" />' +
+                    "</div>" +
+                  "</div>" +
+                "</div>"
+              );
+            }).join("")
+          : '<p style="text-align:center;padding:12px 0;">No hay ítems todavía. Carga el ejemplo o agrega uno abajo.</p>';
 
-        document.getElementById("sampleBtn").onclick = loadSample;
-        document.getElementById("photoInput").onchange = (e) => {
-          const f = e.target.files?.[0];
+        app.innerHTML =
+          '<div class="card">' +
+            "<h2>1. Foto del recibo</h2>" +
+            "<p>Un solo botón para abrir cámara, fototeca o archivos desde el menú nativo de iOS.</p>" +
+            '<div class="row">' +
+              '<label class="upload-btn primary" style="flex:1;">' +
+                "Subir o tomar foto" +
+                '<input id="photoInput" type="file" accept="image/*" style="display:none;" />' +
+              "</label>" +
+              '<button type="button" class="soft" id="sampleBtn">Cargar ejemplo</button>' +
+            "</div>" +
+            (state.photoName ? '<div style="margin-top:8px;font-size:12px;font-weight:600;color:var(--accent);">Archivo: ' + escapeHtml(state.photoName) + "</div>" : "") +
+          "</div>" +
+          '<div class="card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+              "<strong>Ítems (" + state.items.length + ")</strong>" +
+              '<span class="badge tabular">Subtotal: ' + money(subtotal) + "</span>" +
+            "</div>" +
+            (state.items.length ? '<p style="font-size:12px;margin-bottom:10px;">Desliza un ítem hacia la izquierda para eliminarlo.</p>' : "") +
+            '<div id="itemsList">' + itemsHtml + "</div>" +
+            '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">' +
+              '<div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">Agregar ítem manual (soporta 2x, x3...)</div>' +
+              '<div class="row">' +
+                '<input id="newItemName" type="text" placeholder="Ej. 2x Empanadillas" style="flex:1;min-width:140px;" />' +
+                '<input id="newItemPrice" type="number" step="0.01" min="0" placeholder="0.00" style="width:94px;text-align:right;" class="tabular" />' +
+                '<button type="button" class="primary" id="addItemBtn">Agregar</button>' +
+              "</div>" +
+            "</div>" +
+          "</div>";
+
+        document.getElementById("sampleBtn").addEventListener("click", loadSample);
+
+        document.getElementById("photoInput").addEventListener("change", function (e) {
+          const f = e.target.files && e.target.files[0];
           if (!f) return;
           state.photoName = f.name;
           render();
-          showToast("Foto lista. Configura tu API Key en Ajustes para leerla.");
-        };
+          showToast("Foto lista. Configura tu API Key en Ajustes.");
+        });
 
-        app.querySelectorAll(".swipe-wrap").forEach(wrap => {
+        app.querySelectorAll(".swipe-wrap").forEach(function (wrap) {
           const card = wrap.querySelector(".item-card");
-          attachSwipeToDelete(card, () => deleteItemWithUndo(wrap.dataset.id));
+          const itemId = wrap.getAttribute("data-swipe-id");
+          attachSwipeToDelete(card, function () {
+            deleteItemWithUndo(itemId);
+          });
         });
 
-        app.querySelectorAll("input[data-edit-name]").forEach(inp => {
-          inp.oninput = (e) => {
-            const it = state.items.find(x => x.id === e.target.dataset.editName);
-            if (it) it.name = e.target.value;
-          };
-        });
-        app.querySelectorAll("input[data-edit-price]").forEach(inp => {
-          inp.onchange = (e) => {
-            const it = state.items.find(x => x.id === e.target.dataset.editPrice);
-            if (it) {
-              it.price = parseFloat(e.target.value) || 0;
-              render();
-            }
-          };
-        });
-
-        document.getElementById("addItemBtn").onclick = () => {
-          const name = document.getElementById("newItemName").value.trim();
-          const price = parseFloat(document.getElementById("newItemPrice").value);
-          if (!name || isNaN(price)) return;
-          state.items.push(...expandReceiptItems([{ name, total: price }]));
+        document.getElementById("addItemBtn").addEventListener("click", function () {
+          const nameInput = document.getElementById("newItemName");
+          const priceInput = document.getElementById("newItemPrice");
+          const name = (nameInput.value || "").trim();
+          const price = parseFloat(priceInput.value);
+          if (!name || isNaN(price) || price < 0) {
+            showToast("Ingresa un nombre y precio válido");
+            return;
+          }
+          const pieces = expandReceiptItems([{ name: name, total: price }]);
+          state.items = state.items.concat(pieces);
+          showToast(pieces.length > 1 ? "Separado en " + pieces.length + " ítems" : "Ítem agregado");
           render();
-        };
+        });
         return;
       }
 
       if (state.step === 2) {
-        app.innerHTML = `
-          <div class="card">
-            <h2>2. Cantidad de personas</h2>
-            <p>¿Entre cuántas personas vas a dividir la cuenta?</p>
-            <input id="peopleCountInput" type="number" min="1" max="20" value="${state.peopleCount}" style="width:100%;" />
-          </div>
-        `;
-        document.getElementById("peopleCountInput").onchange = (e) => {
-          const n = Math.max(1, Math.min(20, parseInt(e.target.value, 10) || 1));
-          state.peopleCount = n;
-          state.people = Array.from({ length: n }, (_, i) => state.people[i] || `Persona ${i + 1}`);
-        };
+        app.innerHTML =
+          '<div class="card" style="text-align:center;">' +
+            "<h2>2. Cantidad de personas</h2>" +
+            "<p>¿Entre cuántas personas vas a dividir la cuenta? (1 a 20)</p>" +
+            '<div class="counter-box">' +
+              '<button type="button" class="counter-btn" id="decPeopleBtn">−</button>' +
+              '<input id="peopleCountInput" class="counter-input tabular" type="number" min="1" max="20" value="' + state.peopleCount + '" />' +
+              '<button type="button" class="counter-btn primary" id="incPeopleBtn">+</button>' +
+            "</div>" +
+          "</div>";
+
+        document.getElementById("decPeopleBtn").addEventListener("click", function () {
+          state.peopleCount = Math.max(1, state.peopleCount - 1);
+          syncPeople();
+          render();
+        });
+        document.getElementById("incPeopleBtn").addEventListener("click", function () {
+          state.peopleCount = Math.min(20, state.peopleCount + 1);
+          syncPeople();
+          render();
+        });
+        document.getElementById("peopleCountInput").addEventListener("change", function (e) {
+          state.peopleCount = Math.max(1, Math.min(20, parseInt(e.target.value, 10) || 1));
+          syncPeople();
+          render();
+        });
         return;
       }
 
       if (state.step === 3) {
-        app.innerHTML = `
-          <div class="card">
-            <h2>3. Nombres de las personas</h2>
-            ${state.people.map((name, i) => `
-              <div style="margin-bottom:10px;">
-                <input data-p="${i}" value="${escapeAttr(name)}" style="width:100%;" />
-              </div>
-            `).join("")}
-          </div>
-        `;
-        app.querySelectorAll("input[data-p]").forEach(inp => {
-          inp.oninput = (e) => {
-            state.people[Number(e.target.dataset.p)] = e.target.value || `Persona ${Number(e.target.dataset.p) + 1}`;
-          };
-        });
+        syncPeople();
+        app.innerHTML =
+          '<div class="card">' +
+            "<h2>3. Nombres de las personas</h2>" +
+            "<p>Escribe el nombre de cada persona para identificar su resumen.</p>" +
+            state.people.map(function (name, i) {
+              return (
+                '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">' +
+                  '<span class="badge" style="min-width:34px;text-align:center;">' + (i + 1) + "</span>" +
+                  '<input type="text" data-person-idx="' + i + '" value="' + escapeHtml(name) + '" style="flex:1;min-width:0;" />' +
+                "</div>"
+              );
+            }).join("") +
+          "</div>";
         return;
       }
 
       if (state.step === 4) {
-        app.innerHTML = `
-          <div class="card">
-            <h2>4. Asignar ítems</h2>
-            <p>Toca una o más personas por ítem para compartirlo.</p>
-            ${state.items.map(it => {
+        syncPeople();
+        const assignHtml = state.items.length
+          ? state.items.map(function (it) {
               const sel = state.assignments[it.id] || [];
-              return `
-                <div class="item-card" style="margin-bottom:8px;">
-                  <div class="item-top">
-                    <strong style="flex:1;min-width:0;">${escapeAttr(it.name)}</strong>
-                  </div>
-                  <div class="item-bottom">
-                    <button type="button" onclick="splitItemManually('${it.id}', 2)">Separar ÷2</button>
-                    <strong>${money(it.price)}</strong>
-                  </div>
-                  <div class="chips">
-                    ${state.people.map((p, idx) => `
-                      <button type="button" class="chip ${sel.includes(idx) ? "active" : ""}" data-item="${it.id}" data-person="${idx}">${escapeAttr(p)}</button>
-                    `).join("")}
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
-        `;
-        app.querySelectorAll(".chip").forEach(btn => {
-          btn.onclick = () => {
-            const id = btn.dataset.item;
-            const p = Number(btn.dataset.person);
-            const cur = new Set(state.assignments[id] || []);
-            cur.has(p) ? cur.delete(p) : cur.add(p);
-            state.assignments[id] = [...cur];
-            render();
-          };
-        });
+              const cls = sel.length ? "assign-card assigned" : "assign-card";
+              const perPerson = sel.length > 1 ? ' <span style="font-weight:500;color:var(--muted);font-size:12px;">(' + money(it.price / sel.length) + " c/u)</span>" : "";
+              return (
+                '<div class="' + cls + '">' +
+                  '<div class="item-top" style="margin-bottom:6px;">' +
+                    '<strong style="flex:1;min-width:0;font-size:15px;line-height:1.3;">' + escapeHtml(it.name) + "</strong>" +
+                  "</div>" +
+                  '<div class="item-bottom" style="margin-bottom:8px;">' +
+                    '<button type="button" class="split-btn" data-split-id="' + escapeHtml(it.id) + '">Separar ÷2</button>' +
+                    '<strong class="tabular" style="color:var(--accent);">' + money(it.price) + perPerson + "</strong>" +
+                  "</div>" +
+                  '<div class="chips">' +
+                    state.people.map(function (p, idx) {
+                      const active = sel.indexOf(idx) !== -1 ? " active" : "";
+                      return (
+                        '<button type="button" class="chip' + active + '" data-assign-item="' + escapeHtml(it.id) + '" data-assign-person="' + idx + '">' +
+                          escapeHtml(p) + (active ? " ✓" : "") +
+                        "</button>"
+                      );
+                    }).join("") +
+                  "</div>" +
+                "</div>"
+              );
+            }).join("")
+          : '<div class="card"><p style="margin:0;">No hay ítems para asignar. Vuelve al Paso 1.</p></div>';
+
+        app.innerHTML =
+          '<div style="margin-bottom:10px;">' +
+            "<h2>4. Asignar ítems</h2>" +
+            "<p>Toca una o más personas por ítem para dividirlo en partes iguales.</p>" +
+          "</div>" +
+          assignHtml;
         return;
       }
 
       if (state.step === 5) {
-        const { totalSubtotal, breakdown } = computeTotals();
-        app.innerHTML = `
-          <div class="card">
-            <h2>5. Subtotal por persona</h2>
-            <p>Subtotal asignado sin tax: <strong>${money(totalSubtotal)}</strong></p>
-            ${breakdown.map(b => `<div class="item-row"><span>${escapeAttr(b.name)}</span><strong>${money(b.sub)}</strong></div>`).join("")}
-          </div>
-        `;
+        const calc = computeTotals();
+        app.innerHTML =
+          '<div class="card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+              '<h2 style="margin:0;">5. Subtotal por persona</h2>' +
+              '<span class="badge tabular">Total: ' + money(calc.totalSubtotal) + "</span>" +
+            "</div>" +
+            "<p>Subtotal calculado sin tax ni propina.</p>" +
+            calc.breakdown.map(function (b) {
+              return (
+                '<div class="item-row">' +
+                  "<div><strong>" + escapeHtml(b.name) + '</strong><div style="font-size:12px;color:var(--muted);">' + b.items.length + " ítem(s)</div></div>" +
+                  '<strong class="tabular" style="font-size:16px;">' + money(b.sub) + "</strong>" +
+                "</div>"
+              );
+            }).join("") +
+          "</div>";
         return;
       }
 
       if (state.step === 6) {
-        app.innerHTML = `
-          <div class="card">
-            <h2>6. Tax / IVU y propina</h2>
-            <div style="margin-bottom:12px;">
-              <label style="display:block;font-size:13px;margin-bottom:4px;">Tax / IVU del recibo ($)</label>
-              <input id="taxInput" type="number" step="0.01" value="${state.taxTotal}" style="width:100%;" />
-            </div>
-            <div>
-              <label style="display:block;font-size:13px;margin-bottom:4px;">Propina (% sobre subtotal sin tax)</label>
-              <input id="tipInput" type="number" step="1" value="${state.tipPercent}" style="width:100%;" />
-            </div>
-          </div>
-        `;
-        document.getElementById("taxInput").oninput = (e) => { state.taxTotal = parseFloat(e.target.value) || 0; };
-        document.getElementById("tipInput").oninput = (e) => { state.tipPercent = parseFloat(e.target.value) || 0; };
+        const calc = computeTotals();
+        app.innerHTML =
+          '<div class="card">' +
+            "<h2>6. Tax / IVU y propina</h2>" +
+            "<p>La propina se calcula estrictamente sobre el subtotal sin tax (" + money(calc.totalSubtotal) + ").</p>" +
+            '<div style="margin-bottom:14px;">' +
+              '<label style="display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">Tax / IVU del recibo ($)</label>' +
+              '<input id="taxInput" type="number" step="0.01" min="0" value="' + Number(state.taxTotal).toFixed(2) + '" style="width:100%;font-weight:700;" class="tabular" />' +
+            "</div>" +
+            "<div>" +
+              '<label style="display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;text-transform:uppercase;">Propina (% sobre subtotal sin tax)</label>' +
+              '<div class="tip-presets">' +
+                [10, 15, 18, 20].map(function (pct) {
+                  const active = Number(state.tipPercent) === pct ? " primary" : "";
+                  return '<button type="button" class="' + active.trim() + '" data-tip-preset="' + pct + '">' + pct + "%</button>";
+                }).join("") +
+              "</div>" +
+              '<input id="tipInput" type="number" step="0.5" min="0" value="' + state.tipPercent + '" style="width:100%;font-weight:700;" class="tabular" />' +
+              '<div id="tipPreview" style="margin-top:8px;font-size:13px;font-weight:700;color:var(--accent);" class="tabular">Propina total estimada: ' + money(calc.totalTip) + "</div>" +
+            "</div>" +
+          "</div>";
+
+        document.getElementById("taxInput").addEventListener("input", function (e) {
+          state.taxTotal = Math.max(0, parseFloat(e.target.value) || 0);
+        });
+        document.getElementById("tipInput").addEventListener("input", function (e) {
+          state.tipPercent = Math.max(0, parseFloat(e.target.value) || 0);
+          const updated = computeTotals();
+          const prev = document.getElementById("tipPreview");
+          if (prev) prev.textContent = "Propina total estimada: " + money(updated.totalTip);
+        });
         return;
       }
 
-      const { breakdown } = computeTotals();
-      app.innerHTML = `
-        <h2>7. Resumen por persona</h2>
-        ${breakdown.map((b, i) => `
-          <div class="card">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>${escapeAttr(b.name)}</strong>
-              <strong style="color:var(--accent);font-size:18px;">${money(b.total)}</strong>
-            </div>
-            <div style="margin-top:8px;font-size:13px;color:var(--muted);">
-              ${b.items.map(it => `<div>• ${escapeAttr(it.name)}${it.sharedCount > 1 ? ` (÷${it.sharedCount})` : ""} — ${money(it.share)}</div>`).join("") || "<div>Sin ítems asignados</div>"}
-            </div>
-            <div style="margin-top:8px;font-size:13px;">
-              Subtotal: ${money(b.sub)} · Tax: ${money(b.tax)} · Propina: ${money(b.tip)}
-            </div>
-            <button type="button" class="soft" style="margin-top:10px;width:100%;" data-copy="${i}">
-              Copiar resumen de ${escapeAttr(b.name)}
-            </button>
-          </div>
-        `).join("")}
-      `;
-      app.querySelectorAll("button[data-copy]").forEach(btn => {
-        btn.onclick = async () => {
-          const b = breakdown[Number(btn.dataset.copy)];
-          const text = personSummaryText(b);
-          try {
-            await navigator.clipboard.writeText(text);
-            showToast(`Resumen de ${b.name} copiado`);
-          } catch {
-            showToast("No se pudo copiar automáticamente");
-          }
-        };
-      });
+      const calc = computeTotals();
+      app.innerHTML =
+        '<div style="margin-bottom:10px;">' +
+          "<h2>7. Resumen por persona</h2>" +
+          "<p>Copia el desglose individual listo para WhatsApp o mensaje.</p>" +
+        "</div>" +
+        calc.breakdown.map(function (b, i) {
+          const lines = b.items.length
+            ? b.items.map(function (it) {
+                const shared = it.sharedCount > 1 ? ' <strong style="color:var(--accent);">(÷' + it.sharedCount + ")</strong>" : "";
+                return (
+                  '<div class="items-box-line">' +
+                    "<span>• " + escapeHtml(it.name) + shared + "</span>" +
+                    '<strong class="tabular" style="color:var(--text);flex-shrink:0;">' + money(it.share) + "</strong>" +
+                  "</div>"
+                );
+              }).join("")
+            : "<div>Sin ítems asignados</div>";
+
+          return (
+            '<div class="card">' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+                '<strong style="font-size:16px;">' + escapeHtml(b.name) + "</strong>" +
+                '<strong class="tabular" style="color:var(--accent);font-size:20px;">' + money(b.total) + "</strong>" +
+              "</div>" +
+              '<div class="items-box">' + lines + "</div>" +
+              '<div class="person-grid-3 tabular">' +
+                '<div class="person-stat"><span>Subtotal</span><strong>' + money(b.sub) + "</strong></div>" +
+                '<div class="person-stat"><span>Tax/IVU</span><strong>' + money(b.tax) + "</strong></div>" +
+                '<div class="person-stat" style="background:var(--accent-soft);border-color:var(--accent-border);"><span style="color:var(--accent);">Propina</span><strong style="color:var(--accent);">' + money(b.tip) + "</strong></div>" +
+              "</div>" +
+              '<button type="button" class="soft" style="width:100%;" data-copy-idx="' + i + '">' +
+                "Copiar resumen de " + escapeHtml(b.name) +
+              "</button>" +
+            "</div>"
+          );
+        }).join("") +
+        '<div class="grand-card tabular">' +
+          '<div class="grand-row"><span>Subtotal sin tax</span><span>' + money(calc.totalSubtotal) + "</span></div>" +
+          '<div class="grand-row"><span>Tax / IVU</span><span>' + money(calc.totalTax) + "</span></div>" +
+          '<div class="grand-row"><span>Propina (' + state.tipPercent + "%)</span><span>" + money(calc.totalTip) + "</span></div>" +
+          '<div class="grand-total"><span>Total general</span><span>' + money(calc.grandTotal) + "</span></div>" +
+        "</div>";
     }
 
     function render() {
       const app = document.getElementById("app");
       try {
-        document.getElementById("stepCounter").textContent = `Paso ${state.step} de 7 · DivideCuenta · ${APP_VERSION}`;
-        document.getElementById("progressBar").style.width = `${(state.step / 7) * 100}%`;
+        document.getElementById("stepCounter").textContent = "Paso " + state.step + " de 7 · DivideCuenta · " + APP_VERSION;
+        document.getElementById("progressBar").style.width = ((state.step / 7) * 100) + "%";
         document.getElementById("prevBtn").disabled = state.step === 1;
         document.getElementById("nextBtn").textContent = state.step === 7 ? "Finalizar" : "Siguiente";
         renderStep(app);
       } catch (err) {
-        showFatalError(err?.message || err);
+        showFatalError((err && err.message) || err);
       }
     }
 
+    /* =========================================
+       Delegación Global de Eventos en #app
+       ========================================= */
+    function bindAppDelegation() {
+      const app = document.getElementById("app");
+
+      app.addEventListener("click", function (e) {
+        const splitBtn = e.target.closest("button[data-split-id]");
+        if (splitBtn) {
+          splitItemManually(splitBtn.getAttribute("data-split-id"), 2);
+          return;
+        }
+
+        const chipBtn = e.target.closest("button[data-assign-item]");
+        if (chipBtn) {
+          const itemId = chipBtn.getAttribute("data-assign-item");
+          const pIdx = Number(chipBtn.getAttribute("data-assign-person"));
+          const set = new Set(state.assignments[itemId] || []);
+          if (set.has(pIdx)) set.delete(pIdx);
+          else set.add(pIdx);
+          state.assignments[itemId] = Array.from(set).sort(function (a, b) { return a - b; });
+          render();
+          return;
+        }
+
+        const tipBtn = e.target.closest("button[data-tip-preset]");
+        if (tipBtn) {
+          state.tipPercent = Number(tipBtn.getAttribute("data-tip-preset"));
+          render();
+          return;
+        }
+
+        const copyBtn = e.target.closest("button[data-copy-idx]");
+        if (copyBtn) {
+          const idx = Number(copyBtn.getAttribute("data-copy-idx"));
+          const calc = computeTotals();
+          const person = calc.breakdown[idx];
+          if (person) copySummaryForPerson(person);
+        }
+      });
+
+      app.addEventListener("input", function (e) {
+        const nameId = e.target.getAttribute("data-edit-name");
+        if (nameId) {
+          const item = state.items.find(function (x) { return x.id === nameId; });
+          if (item) item.name = e.target.value;
+          return;
+        }
+
+        const personIdx = e.target.getAttribute("data-person-idx");
+        if (personIdx !== null) {
+          const idx = Number(personIdx);
+          state.people[idx] = e.target.value;
+        }
+      });
+
+      app.addEventListener("change", function (e) {
+        const priceId = e.target.getAttribute("data-edit-price");
+        if (priceId) {
+          const item = state.items.find(function (x) { return x.id === priceId; });
+          if (item) {
+            item.price = Math.max(0, parseFloat(e.target.value) || 0);
+            render();
+          }
+        }
+      });
+    }
+
+    /* =========================================
+       Ajustes (5 Temas, API Key y Versiones)
+       ========================================= */
     function applyTheme(themeName) {
       const valid = ["teal", "orange", "blue", "purple", "slate"];
-      const chosen = valid.includes(themeName) ? themeName : "teal";
+      const chosen = valid.indexOf(themeName) !== -1 ? themeName : "teal";
       document.documentElement.setAttribute("data-theme", chosen);
-      try { localStorage.setItem(SETTINGS_KEYS.theme, chosen); } catch {}
-      document.querySelectorAll(".theme-swatch").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.theme === chosen);
+      try { localStorage.setItem(SETTINGS_KEYS.theme, chosen); } catch (e) {}
+      document.querySelectorAll(".theme-swatch").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-theme") === chosen);
       });
     }
 
     function getSavedApiKey() {
-      try { return localStorage.getItem(SETTINGS_KEYS.apiKey) || ""; } catch { return ""; }
+      try { return localStorage.getItem(SETTINGS_KEYS.apiKey) || ""; } catch (e) { return ""; }
     }
 
     function updateApiKeyStatus() {
@@ -857,93 +1403,101 @@
       const statusEl = document.getElementById("apiKeyStatus");
       if (!statusEl) return;
       statusEl.textContent = key
-        ? `API Key configurada (••••${key.slice(-4)})`
+        ? "API Key configurada (••••" + key.slice(-4) + ")"
         : "Sin API Key configurada. Solo se usará el modo ejemplo/manual.";
     }
 
     function initSettings() {
       let savedTheme = "teal";
-      try { savedTheme = localStorage.getItem(SETTINGS_KEYS.theme) || "teal"; } catch {}
+      try { savedTheme = localStorage.getItem(SETTINGS_KEYS.theme) || "teal"; } catch (e) {}
       applyTheme(savedTheme);
 
       document.getElementById("appVersionLabel").textContent = APP_VERSION;
-      document.getElementById("versionHistoryList").innerHTML = VERSION_HISTORY
-        .map((v) => `<li><strong>${v.version}</strong> (${v.date}): ${v.notes}</li>`)
-        .join("");
+      document.getElementById("versionHistoryList").innerHTML = VERSION_HISTORY.map(function (v) {
+        return "<li><strong>" + escapeHtml(v.version) + "</strong>: " + escapeHtml(v.notes) + "</li>";
+      }).join("");
 
       const modal = document.getElementById("settingsModal");
-      document.getElementById("settingsBtn")?.addEventListener("click", () => {
+      document.getElementById("settingsBtn").addEventListener("click", function () {
         document.getElementById("apiKeyInput").value = getSavedApiKey();
         updateApiKeyStatus();
         modal.classList.add("open");
         modal.setAttribute("aria-hidden", "false");
       });
-      document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+
+      document.getElementById("closeSettingsBtn").addEventListener("click", function () {
         modal.classList.remove("open");
         modal.setAttribute("aria-hidden", "true");
       });
-      modal.addEventListener("click", (e) => {
+
+      modal.addEventListener("click", function (e) {
         if (e.target === modal) {
           modal.classList.remove("open");
           modal.setAttribute("aria-hidden", "true");
         }
       });
 
-      document.querySelectorAll(".theme-swatch").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          applyTheme(btn.dataset.theme);
+      document.querySelectorAll(".theme-swatch").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyTheme(btn.getAttribute("data-theme"));
           showToast("Color de interfaz actualizado");
         });
       });
 
-      document.getElementById("saveApiKeyBtn").addEventListener("click", () => {
+      document.getElementById("saveApiKeyBtn").addEventListener("click", function () {
         const val = document.getElementById("apiKeyInput").value.trim();
         if (!val) {
           showToast("Introduce una API Key válida");
           return;
         }
-        try { localStorage.setItem(SETTINGS_KEYS.apiKey, val); } catch {}
+        try { localStorage.setItem(SETTINGS_KEYS.apiKey, val); } catch (e) {}
         updateApiKeyStatus();
         showToast("API Key guardada en este dispositivo");
       });
 
-      document.getElementById("clearApiKeyBtn").addEventListener("click", () => {
-        try { localStorage.removeItem(SETTINGS_KEYS.apiKey); } catch {}
+      document.getElementById("clearApiKeyBtn").addEventListener("click", function () {
+        try { localStorage.removeItem(SETTINGS_KEYS.apiKey); } catch (e) {}
         document.getElementById("apiKeyInput").value = "";
         updateApiKeyStatus();
         showToast("API Key eliminada");
       });
     }
 
+    /* =========================================
+       Arranque seguro (boot)
+       ========================================= */
     function boot() {
       initSettings();
+      bindAppDelegation();
 
-      document.getElementById("resetBtn").onclick = () => {
+      document.getElementById("resetBtn").addEventListener("click", function () {
         state.step = 1;
         state.items = [];
         state.assignments = {};
         state.photoName = "";
         state.taxTotal = 0;
+        state.lastDeleted = null;
         render();
         showToast("Sesión reiniciada");
-      };
+      });
 
-      document.getElementById("prevBtn").onclick = () => {
-        if (state.step > 1) { state.step--; render(); }
-      };
+      document.getElementById("prevBtn").addEventListener("click", function () {
+        if (state.step > 1) {
+          state.step--;
+          render();
+        }
+      });
 
-      document.getElementById("nextBtn").onclick = () => {
+      document.getElementById("nextBtn").addEventListener("click", function () {
         if (state.step < 7) {
-          if (state.step === 2) {
-            state.people = Array.from({ length: state.peopleCount }, (_, i) => state.people[i] || `Persona ${i + 1}`);
-          }
+          if (state.step === 2) syncPeople();
           state.step++;
           render();
         } else {
           state.step = 1;
           render();
         }
-      };
+      });
 
       render();
     }
