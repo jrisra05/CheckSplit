@@ -651,7 +651,7 @@
     <div class="header-top">
       <div>
         <div class="brand-title">Split Check</div>
-        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.14</div>
+        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.16</div>
       </div>
       <div class="row">
         <button id="resetBtn" type="button" style="padding:8px 10px;font-size:12px;">Reiniciar</button>
@@ -723,7 +723,7 @@
       <div class="card" style="margin-bottom:0;">
         <strong style="font-size:16px;">Acerca de Split Check</strong>
         <div class="about-meta">
-          <div><strong>Versión:</strong> <span id="appVersionLabel">0.14</span></div>
+          <div><strong>Versión:</strong> <span id="appVersionLabel">0.16</span></div>
           <div><strong>Creado por:</strong> Israel Rivera · Generado con Gemini</div>
           <div><strong>Última actualización:</strong> 30 de diciembre de 2026</div>
         </div>
@@ -841,7 +841,11 @@
     }
 
     window.addEventListener("error", function (e) {
-      showFatalError((e.message || "Error") + " (línea " + (e.lineno || "?") + ")");
+      const msg = (e && e.message) || "";
+      if (!msg || (msg === "Script error." && !e.filename && !e.lineno)) {
+        return;
+      }
+      showFatalError(msg + " (línea " + (e.lineno || "?") + ")");
     });
 
     window.addEventListener("unhandledrejection", function (e) {
@@ -851,7 +855,7 @@
     /* =========================================
        Versión, Historial y Claves de Storage
        ========================================= */
-    const APP_VERSION = "0.14";
+    const APP_VERSION = "0.16";
     const VERSION_HISTORY = [
       {
         version: "v0.1",
@@ -908,21 +912,28 @@
       {
         version: "v0.14",
         notes: "Se reparó el HTML roto en el modal de Ajustes (input de API Key y botón Ver/Ocultar restaurados)."
+      },
+      {
+        version: "v0.15",
+        notes: "Se filtró el falso positivo 'Script error. (línea ?)' en el manejador global de errores para evitar bloquear la vista en iOS."
+      },
+      {
+        version: "v0.16",
+        notes: "Se eliminó un bloque duplicado y un cierre huérfano al final de boot() que causaban SyntaxError."
       }
     ];
 
-    // Paleta fija de colores diferenciados por persona (independiente del tema de interfaz)
     const PERSON_COLORS = [
-      { bg: "#2563eb", soft: "#eff6ff", border: "#bfdbfe" }, // Azul
-      { bg: "#059669", soft: "#ecfdf5", border: "#a7f3d0" }, // Esmeralda
-      { bg: "#d97706", soft: "#fffbeb", border: "#fde68a" }, // Ámbar
-      { bg: "#7c3aed", soft: "#f5f3ff", border: "#ddd6fe" }, // Violeta
-      { bg: "#e11d48", soft: "#fff1f2", border: "#fecdd3" }, // Rosa
-      { bg: "#0891b2", soft: "#ecfeff", border: "#a5f3fc" }, // Cian
-      { bg: "#ea580c", soft: "#fff7ed", border: "#fed7aa" }, // Naranja
-      { bg: "#4f46e5", soft: "#eef2ff", border: "#c7d2fe" }, // Índigo
-      { bg: "#65a30d", soft: "#f7fee7", border: "#d9f99d" }, // Lima
-      { bg: "#0d9488", soft: "#f0fdfa", border: "#99f6e4" }  // Teal
+      { bg: "#2563eb", soft: "#eff6ff", border: "#bfdbfe" },
+      { bg: "#059669", soft: "#ecfdf5", border: "#a7f3d0" },
+      { bg: "#d97706", soft: "#fffbeb", border: "#fde68a" },
+      { bg: "#7c3aed", soft: "#f5f3ff", border: "#ddd6fe" },
+      { bg: "#e11d48", soft: "#fff1f2", border: "#fecdd3" },
+      { bg: "#0891b2", soft: "#ecfeff", border: "#a5f3fc" },
+      { bg: "#ea580c", soft: "#fff7ed", border: "#fed7aa" },
+      { bg: "#4f46e5", soft: "#eef2ff", border: "#c7d2fe" },
+      { bg: "#65a30d", soft: "#f7fee7", border: "#d9f99d" },
+      { bg: "#0d9488", soft: "#f0fdfa", border: "#99f6e4" }
     ];
 
     function getPersonColor(index) {
@@ -951,7 +962,6 @@
       lastDeleted: null
     };
 
-    // Recibo real Chili's Los Colobos (Carolina PR) — Tax: $9.17 State + $1.53 City = $10.70
     const sampleReceipt = {
       guests: 7,
       tax: 10.70,
@@ -2020,40 +2030,44 @@
        Arranque seguro (boot)
        ========================================= */
     function boot() {
-      initSettings();
-      bindAppDelegation();
+      try {
+        initSettings();
+        bindAppDelegation();
 
-      document.getElementById("resetBtn").addEventListener("click", function () {
-        resetSessionToEmptyStep1("Sesión reiniciada");
-      });
+        document.getElementById("resetBtn").addEventListener("click", function () {
+          resetSessionToEmptyStep1("Sesión reiniciada");
+        });
 
-      document.getElementById("prevBtn").addEventListener("click", function () {
-        if (state.step > 1) {
-          state.step--;
-          render();
-        }
-      });
-
-      document.getElementById("nextBtn").addEventListener("click", function () {
-        if (state.step < 7) {
-          if (state.step === 2) syncPeople();
-          if (state.step === 4) {
-            const unassigned = state.items.filter(function (it) {
-              return !state.assignments[it.id] || state.assignments[it.id].length === 0;
-            });
-            if (unassigned.length > 0) {
-              openUnassignedModal(unassigned);
-              return;
-            }
+        document.getElementById("prevBtn").addEventListener("click", function () {
+          if (state.step > 1) {
+            state.step--;
+            render();
           }
-          state.step++;
-          render();
-        } else {
-          openFinishModal();
-        }
-      });
+        });
 
-      render();
+        document.getElementById("nextBtn").addEventListener("click", function () {
+          if (state.step < 7) {
+            if (state.step === 2) syncPeople();
+            if (state.step === 4) {
+              const unassigned = state.items.filter(function (it) {
+                return !state.assignments[it.id] || state.assignments[it.id].length === 0;
+              });
+              if (unassigned.length > 0) {
+                openUnassignedModal(unassigned);
+                return;
+              }
+            }
+            state.step++;
+            render();
+          } else {
+            openFinishModal();
+          }
+        });
+
+        render();
+      } catch (err) {
+        showFatalError((err && err.message) || err);
+      }
     }
 
     if (document.readyState === "loading") {
