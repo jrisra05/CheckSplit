@@ -2,7 +2,7 @@
 <html lang="es" data-theme="teal">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Split Check · DivideCuenta</title>
   <style>
     /* Variables y 5 temas de color (estilo La Compra) */
@@ -164,7 +164,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: 14px;
+      font-size: 16px;
       background: #ffffff;
       color: var(--text);
       outline: none;
@@ -240,7 +240,7 @@
       border-bottom: 1px solid transparent;
       border-radius: 0;
       background: transparent;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 600;
       padding: 2px 0;
       color: var(--text);
@@ -258,8 +258,9 @@
     }
 
     .item-price {
-      width: 98px;
+      width: 104px;
       text-align: right;
+      font-size: 16px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       padding: 7px 10px;
@@ -616,7 +617,7 @@
     <div class="header-top">
       <div>
         <div class="brand-title">Split Check</div>
-        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.6</div>
+        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.7</div>
       </div>
       <div class="row">
         <button id="resetBtn" type="button" style="padding:8px 10px;font-size:12px;">Reiniciar</button>
@@ -687,7 +688,7 @@
       <div class="card" style="margin-bottom:0;">
         <strong style="font-size:16px;">Acerca de Split Check</strong>
         <div class="about-meta">
-          <div><strong>Versión:</strong> <span id="appVersionLabel">0.6</span></div>
+          <div><strong>Versión:</strong> <span id="appVersionLabel">0.7</span></div>
           <div><strong>Creado por:</strong> Israel Rivera · Generado con Gemini</div>
           <div><strong>Última actualización:</strong> 30 de diciembre de 2026</div>
         </div>
@@ -780,7 +781,7 @@
     /* =========================================
        Versión, Historial y Claves de Storage
        ========================================= */
-    const APP_VERSION = "0.6";
+    const APP_VERSION = "0.7";
     const VERSION_HISTORY = [
       {
         version: "v0.1",
@@ -805,6 +806,10 @@
       {
         version: "v0.6",
         notes: "Cambio al modelo gemini-3.5-flash-lite para evitar HTTP 404, compresión JPEG de imágenes para móviles, limpieza de bloques markdown JSON y reporte detallado de errores de la API de Gemini."
+      },
+      {
+        version: "v0.7",
+        notes: "Corrección de zoom automático en iOS al editar precios o nombres (font-size mínimo de 16px en inputs y viewport sin escalado)."
       }
     ];
 
