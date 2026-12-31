@@ -651,7 +651,7 @@
     <div class="header-top">
       <div>
         <div class="brand-title">Split Check</div>
-        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.12</div>
+        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.14</div>
       </div>
       <div class="row">
         <button id="resetBtn" type="button" style="padding:8px 10px;font-size:12px;">Reiniciar</button>
@@ -709,7 +709,7 @@
           ¿Cómo crear mi API Key? (Ver tutorial)
         </button>
         <div class="row" style="margin-bottom:8px;">
-          <input id="apiKeyInput" type="password" placeholder="AIza..." style="flex:1;min-width:160px;" autocomplete="off" />
+          <input id="apiKeyInput" type="password" placeholder="AIzaSy..." autocomplete="off" style="flex:1;min-width:160px;" />
           <button type="button" id="toggleApiKeyBtn">Ver</button>
         </div>
         <div class="row">
@@ -723,7 +723,7 @@
       <div class="card" style="margin-bottom:0;">
         <strong style="font-size:16px;">Acerca de Split Check</strong>
         <div class="about-meta">
-          <div><strong>Versión:</strong> <span id="appVersionLabel">0.12</span></div>
+          <div><strong>Versión:</strong> <span id="appVersionLabel">0.14</span></div>
           <div><strong>Creado por:</strong> Israel Rivera · Generado con Gemini</div>
           <div><strong>Última actualización:</strong> 30 de diciembre de 2026</div>
         </div>
@@ -851,7 +851,7 @@
     /* =========================================
        Versión, Historial y Claves de Storage
        ========================================= */
-    const APP_VERSION = "0.12";
+    const APP_VERSION = "0.14";
     const VERSION_HISTORY = [
       {
         version: "v0.1",
@@ -900,6 +900,14 @@
       {
         version: "v0.12",
         notes: "Se añadió el sexto color de interfaz (Rosa / Rose) en Ajustes."
+      },
+      {
+        version: "v0.13",
+        notes: "Se conectó el botón 'Actualizar / Recargar app' para limpiar cachés disponibles y forzar una recarga anti-caché en móviles."
+      },
+      {
+        version: "v0.14",
+        notes: "Se reparó el HTML roto en el modal de Ajustes (input de API Key y botón Ver/Ocultar restaurados)."
       }
     ];
 
@@ -1922,6 +1930,27 @@
       document.getElementById("understoodChangelogBtn").addEventListener("click", closeChangelogModal);
       changelogModal.addEventListener("click", function (e) {
         if (e.target === changelogModal) closeChangelogModal();
+      });
+
+      document.getElementById("reloadAppBtn").addEventListener("click", async function () {
+        showToast("Actualizando app...");
+        try {
+          if ("caches" in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(function (k) { return caches.delete(k); }));
+          }
+        } catch (err) {}
+
+        try {
+          if ("serviceWorker" in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(function (r) { return r.update(); }));
+          }
+        } catch (err) {}
+
+        const url = new URL(window.location.href);
+        url.searchParams.set("v", String(Date.now()));
+        window.location.replace(url.toString());
       });
 
       const unassignedModal = document.getElementById("unassignedModal");
