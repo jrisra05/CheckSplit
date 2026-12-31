@@ -260,7 +260,7 @@
     <div class="header-top">
       <div>
         <strong>Split Check</strong>
-        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta</div>
+        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.1</div>
       </div>
       <div class="row">
         <button id="resetBtn" type="button" style="padding:8px 10px;font-size:12px;">Reiniciar</button>
@@ -270,7 +270,9 @@
     <div class="progress"><div id="progressBar" style="width:14%"></div></div>
   </header>
 
-  <main id="app"></main>
+  <main id="app">
+    <div class="card"><strong>Cargando Split Check...</strong></div>
+  </main>
   <div class="toast" id="toast"></div>
 
   <footer>
@@ -313,7 +315,7 @@
       <div class="card" style="margin-bottom:0;">
         <strong style="font-size:14px;">Acerca de Split Check</strong>
         <p style="margin:4px 0 4px;font-size:13px;">
-          Versión actual: <strong id="appVersionLabel">v1.0.1</strong>
+          Versión actual: <strong id="appVersionLabel">v0.1</strong>
         </p>
         <ul class="version-list" id="versionHistoryList"></ul>
       </div>
@@ -321,10 +323,32 @@
   </div>
 
   <script>
-    const APP_VERSION = "v1.0.1";
+    function showFatalError(msg) {
+      const app = document.getElementById("app");
+      if (!app) return;
+      app.innerHTML = `
+        <div class="card" style="border-color:#dc2626;">
+          <strong style="color:#dc2626;">Error de ejecución</strong>
+          <p style="margin-top:8px;word-break:break-word;">${String(msg)}</p>
+        </div>
+      `;
+    }
+
+    window.addEventListener("error", (e) => {
+      showFatalError(`${e.message || "Error"} (línea ${e.lineno || "?"})`);
+    });
+
+    window.addEventListener("unhandledrejection", (e) => {
+      showFatalError(e.reason?.message || e.reason || "Promesa rechazada");
+    });
+
+    const APP_VERSION = "v0.1";
     const VERSION_HISTORY = [
-      { version: "v1.0.0", date: "2026-12-30", notes: "Flujo de 7 pasos, desglose automático x2/x3, swipe para borrar con Deshacer y resumen individual por persona." },
-      { version: "v1.0.1", date: "2026-12-30", notes: "Panel de Ajustes con 5 colores de interfaz, API Key de Gemini en localStorage y sección Acerca de." }
+      {
+        version: "v0.1",
+        date: "2026-12-30",
+        notes: "Base inicial: flujo de 7 pasos, ejemplo de Chili's Los Colobos, desglose automático x2/x3, swipe para borrar con Deshacer, propina sobre subtotal sin tax, copia individual por persona y Ajustes (5 temas + API Key local)."
+      }
     ];
     const SETTINGS_KEYS = {
       theme: "splitcheck_theme",
@@ -374,8 +398,17 @@
       return "$" + (Number(n) || 0).toFixed(2);
     }
 
+    function escapeAttr(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&")
+        .replace(/"/g, """)
+        .replace(/</g, "<")
+        .replace(/>/g, ">");
+    }
+
     function showToast(msg, undoFn = null) {
       const el = document.getElementById("toast");
+      if (!el) return;
       el.innerHTML = "";
       const span = document.createElement("span");
       span.textContent = msg;
@@ -579,7 +612,7 @@
               </label>
               <button type="button" class="soft" id="sampleBtn">Cargar ejemplo</button>
             </div>
-            ${state.photoName ? `<div style="margin-top:8px;font-size:12px;color:var(--accent);">Archivo seleccionado: ${state.photoName}</div>` : ""}
+            ${state.photoName ? `<div style="margin-top:8px;font-size:12px;color:var(--accent);">Archivo seleccionado: ${escapeAttr(state.photoName)}</div>` : ""}
           </div>
 
           <div class="card">
@@ -594,7 +627,7 @@
                   <div class="swipe-bg">Eliminar</div>
                   <div class="item-card">
                     <div class="item-top">
-                      <input class="item-name" data-edit-name="${it.id}" value="${it.name.replace(/"/g, """)}" />
+                      <input class="item-name" data-edit-name="${it.id}" value="${escapeAttr(it.name)}" />
                     </div>
                     <div class="item-bottom">
                       <button type="button" onclick="splitItemManually('${it.id}', 2)">Separar ÷2</button>
@@ -674,7 +707,7 @@
             <h2>3. Nombres de las personas</h2>
             ${state.people.map((name, i) => `
               <div style="margin-bottom:10px;">
-                <input data-p="${i}" value="${name}" style="width:100%;" />
+                <input data-p="${i}" value="${escapeAttr(name)}" style="width:100%;" />
               </div>
             `).join("")}
           </div>
@@ -697,7 +730,7 @@
               return `
                 <div class="item-card" style="margin-bottom:8px;">
                   <div class="item-top">
-                    <strong style="flex:1;min-width:0;">${it.name}</strong>
+                    <strong style="flex:1;min-width:0;">${escapeAttr(it.name)}</strong>
                   </div>
                   <div class="item-bottom">
                     <button type="button" onclick="splitItemManually('${it.id}', 2)">Separar ÷2</button>
@@ -705,7 +738,7 @@
                   </div>
                   <div class="chips">
                     ${state.people.map((p, idx) => `
-                      <button type="button" class="chip ${sel.includes(idx) ? "active" : ""}" data-item="${it.id}" data-person="${idx}">${p}</button>
+                      <button type="button" class="chip ${sel.includes(idx) ? "active" : ""}" data-item="${it.id}" data-person="${idx}">${escapeAttr(p)}</button>
                     `).join("")}
                   </div>
                 </div>
@@ -732,7 +765,7 @@
           <div class="card">
             <h2>5. Subtotal por persona</h2>
             <p>Subtotal asignado sin tax: <strong>${money(totalSubtotal)}</strong></p>
-            ${breakdown.map(b => `<div class="item-row"><span>${b.name}</span><strong>${money(b.sub)}</strong></div>`).join("")}
+            ${breakdown.map(b => `<div class="item-row"><span>${escapeAttr(b.name)}</span><strong>${money(b.sub)}</strong></div>`).join("")}
           </div>
         `;
         return;
@@ -763,17 +796,17 @@
         ${breakdown.map((b, i) => `
           <div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>${b.name}</strong>
+              <strong>${escapeAttr(b.name)}</strong>
               <strong style="color:var(--accent);font-size:18px;">${money(b.total)}</strong>
             </div>
             <div style="margin-top:8px;font-size:13px;color:var(--muted);">
-              ${b.items.map(it => `<div>• ${it.name}${it.sharedCount > 1 ? ` (÷${it.sharedCount})` : ""} — ${money(it.share)}</div>`).join("") || "<div>Sin ítems asignados</div>"}
+              ${b.items.map(it => `<div>• ${escapeAttr(it.name)}${it.sharedCount > 1 ? ` (÷${it.sharedCount})` : ""} — ${money(it.share)}</div>`).join("") || "<div>Sin ítems asignados</div>"}
             </div>
             <div style="margin-top:8px;font-size:13px;">
               Subtotal: ${money(b.sub)} · Tax: ${money(b.tax)} · Propina: ${money(b.tip)}
             </div>
             <button type="button" class="soft" style="margin-top:10px;width:100%;" data-copy="${i}">
-              Copiar resumen de ${b.name}
+              Copiar resumen de ${escapeAttr(b.name)}
             </button>
           </div>
         `).join("")}
@@ -795,13 +828,13 @@
     function render() {
       const app = document.getElementById("app");
       try {
-        document.getElementById("stepCounter").textContent = `Paso ${state.step} de 7 · DivideCuenta`;
+        document.getElementById("stepCounter").textContent = `Paso ${state.step} de 7 · DivideCuenta · ${APP_VERSION}`;
         document.getElementById("progressBar").style.width = `${(state.step / 7) * 100}%`;
         document.getElementById("prevBtn").disabled = state.step === 1;
         document.getElementById("nextBtn").textContent = state.step === 7 ? "Finalizar" : "Siguiente";
         renderStep(app);
       } catch (err) {
-        app.innerHTML = `<div class="card"><strong>Error al renderizar:</strong><p>${err.message}</p></div>`;
+        showFatalError(err?.message || err);
       }
     }
 
@@ -809,14 +842,14 @@
       const valid = ["teal", "orange", "blue", "purple", "slate"];
       const chosen = valid.includes(themeName) ? themeName : "teal";
       document.documentElement.setAttribute("data-theme", chosen);
-      localStorage.setItem(SETTINGS_KEYS.theme, chosen);
+      try { localStorage.setItem(SETTINGS_KEYS.theme, chosen); } catch {}
       document.querySelectorAll(".theme-swatch").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.theme === chosen);
       });
     }
 
     function getSavedApiKey() {
-      return localStorage.getItem(SETTINGS_KEYS.apiKey) || "";
+      try { return localStorage.getItem(SETTINGS_KEYS.apiKey) || ""; } catch { return ""; }
     }
 
     function updateApiKeyStatus() {
@@ -829,7 +862,10 @@
     }
 
     function initSettings() {
-      applyTheme(localStorage.getItem(SETTINGS_KEYS.theme) || "teal");
+      let savedTheme = "teal";
+      try { savedTheme = localStorage.getItem(SETTINGS_KEYS.theme) || "teal"; } catch {}
+      applyTheme(savedTheme);
+
       document.getElementById("appVersionLabel").textContent = APP_VERSION;
       document.getElementById("versionHistoryList").innerHTML = VERSION_HISTORY
         .map((v) => `<li><strong>${v.version}</strong> (${v.date}): ${v.notes}</li>`)
@@ -866,20 +902,20 @@
           showToast("Introduce una API Key válida");
           return;
         }
-        localStorage.setItem(SETTINGS_KEYS.apiKey, val);
+        try { localStorage.setItem(SETTINGS_KEYS.apiKey, val); } catch {}
         updateApiKeyStatus();
         showToast("API Key guardada en este dispositivo");
       });
 
       document.getElementById("clearApiKeyBtn").addEventListener("click", () => {
-        localStorage.removeItem(SETTINGS_KEYS.apiKey);
+        try { localStorage.removeItem(SETTINGS_KEYS.apiKey); } catch {}
         document.getElementById("apiKeyInput").value = "";
         updateApiKeyStatus();
         showToast("API Key eliminada");
       });
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    function boot() {
       initSettings();
 
       document.getElementById("resetBtn").onclick = () => {
@@ -910,7 +946,13 @@
       };
 
       render();
-    });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
   </script>
 </body>
 </html>
