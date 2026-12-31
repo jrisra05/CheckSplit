@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Split Check · DivideCuenta</title>
+  <!-- Favicon / App Icons -->
+  <link rel="icon" type="image/png" href="CheckSplit_LOGO.png" />
+  <link rel="shortcut icon" type="image/png" href="CheckSplit_LOGO.png" />
+  <link rel="apple-touch-icon" href="CheckSplit_LOGO.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Split Check" />
   <style>
     /* Variables y 5 temas de color (estilo La Compra) */
     :root {
@@ -643,7 +650,7 @@
     <div class="header-top">
       <div>
         <div class="brand-title">Split Check</div>
-        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.10</div>
+        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.11</div>
       </div>
       <div class="row">
         <button id="resetBtn" type="button" style="padding:8px 10px;font-size:12px;">Reiniciar</button>
@@ -714,7 +721,7 @@
       <div class="card" style="margin-bottom:0;">
         <strong style="font-size:16px;">Acerca de Split Check</strong>
         <div class="about-meta">
-          <div><strong>Versión:</strong> <span id="appVersionLabel">0.10</span></div>
+          <div><strong>Versión:</strong> <span id="appVersionLabel">0.11</span></div>
           <div><strong>Creado por:</strong> Israel Rivera · Generado con Gemini</div>
           <div><strong>Última actualización:</strong> 30 de diciembre de 2026</div>
         </div>
@@ -842,7 +849,7 @@
     /* =========================================
        Versión, Historial y Claves de Storage
        ========================================= */
-    const APP_VERSION = "0.10";
+    const APP_VERSION = "0.11";
     const VERSION_HISTORY = [
       {
         version: "v0.1",
@@ -883,6 +890,10 @@
       {
         version: "v0.10",
         notes: "Modal de confirmación al pulsar Finalizar en el Paso 7: permite elegir entre quedarse en el resumen o volver al Paso 1 completamente vacío (conservando API Key y tema)."
+      },
+      {
+        version: "v0.11",
+        notes: "Se agregó el ícono oficial CheckSplit_LOGO.png como favicon y apple-touch-icon, y se eliminó un listener duplicado en el botón Finalizar/Siguiente."
       }
     ];
 
@@ -2006,26 +2017,6 @@
           render();
         } else {
           openFinishModal();
-        }
-      });
-
-      document.getElementById("nextBtn").addEventListener("click", function () {
-        if (state.step < 7) {
-          if (state.step === 2) syncPeople();
-          if (state.step === 4) {
-            const unassigned = state.items.filter(function (it) {
-              return !state.assignments[it.id] || state.assignments[it.id].length === 0;
-            });
-            if (unassigned.length > 0) {
-              openUnassignedModal(unassigned);
-              return;
-            }
-          }
-          state.step++;
-          render();
-        } else {
-          state.step = 1;
-          render();
         }
       });
 
