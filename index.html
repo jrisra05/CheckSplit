@@ -501,6 +501,82 @@
       line-height: 1.4;
     }
 
+    .tutorial-steps {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .tutorial-steps li {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.4;
+      background: var(--bg);
+    }
+
+    .tutorial-steps li.highlight {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    #tutorialModal.open,
+    #changelogModal.open {
+      align-items: center;
+      z-index: 70;
+    }
+
+    .about-meta {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.6;
+      margin: 8px 0 12px;
+    }
+
+    .about-meta strong {
+      font-weight: 700;
+    }
+
+    .about-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-secondary-full {
+      width: 100%;
+      background: #f1f5f9;
+      color: #1e293b;
+      border-color: #e2e8f0;
+    }
+
+    .btn-reload-full {
+      width: 100%;
+      background: #ffffff;
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    a.link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+
     .tip-presets {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -540,7 +616,7 @@
     <div class="header-top">
       <div>
         <div class="brand-title">Split Check</div>
-        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.3</div>
+        <div class="brand-sub" id="stepCounter">Paso 1 de 7 · DivideCuenta · v0.5</div>
       </div>
       <div class="row">
         <button id="resetBtn" type="button" style="padding:8px 10px;font-size:12px;">Reiniciar</button>
@@ -588,27 +664,86 @@
       </div>
 
       <!-- 2. API Key de Gemini en localStorage -->
-      <div class="card" style="margin-bottom:12px;">
-        <strong style="font-size:14px;">API de Gemini (Escaneo de recibos)</strong>
+      <div class="card" id="apiSectionCard" style="margin-bottom:12px;">
+        <strong style="font-size:14px;">Gemini Vision</strong>
         <p style="margin:4px 0 8px;font-size:12px;">
-          Se guarda únicamente en tu navegador (<code>localStorage</code>). Nunca se sube a GitHub.
+          Pega tu API Key gratuita de Google AI Studio. Se guarda únicamente en tu navegador (<code>localStorage</code>). Nunca se sube a GitHub.
         </p>
-        <input id="apiKeyInput" type="password" placeholder="AIza..." style="width:100%;margin-bottom:8px;" autocomplete="off" />
+        <button type="button" class="soft" id="openTutorialBtn" style="width:100%;margin-bottom:8px;">
+          ¿Cómo crear mi API Key? (Ver tutorial)
+        </button>
+        <div class="row" style="margin-bottom:8px;">
+          <input id="apiKeyInput" type="password" placeholder="AIza..." style="flex:1;min-width:160px;" autocomplete="off" />
+          <button type="button" id="toggleApiKeyBtn">Ver</button>
+        </div>
         <div class="row">
-          <button type="button" class="primary" id="saveApiKeyBtn" style="flex:1;">Guardar API Key</button>
+          <button type="button" class="primary" id="saveApiKeyBtn" style="flex:1;">Guardar API Key en este dispositivo</button>
           <button type="button" id="clearApiKeyBtn">Borrar</button>
         </div>
         <div id="apiKeyStatus" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>
       </div>
 
-      <!-- 3. Acerca de Split Check -->
+      <!-- 3. Acerca de Split Check (estilo La Compra) -->
       <div class="card" style="margin-bottom:0;">
-        <strong style="font-size:14px;">Acerca de Split Check</strong>
-        <p style="margin:4px 0 4px;font-size:13px;">
-          Versión actual: <strong id="appVersionLabel">v0.3</strong>
-        </p>
-        <ul class="version-list" id="versionHistoryList"></ul>
+        <strong style="font-size:16px;">Acerca de Split Check</strong>
+        <div class="about-meta">
+          <div><strong>Versión:</strong> <span id="appVersionLabel">0.5</span></div>
+          <div><strong>Creado por:</strong> Israel Rivera · Generado con Gemini</div>
+          <div><strong>Última actualización:</strong> 30 de diciembre de 2026</div>
+        </div>
+        <div class="about-actions">
+          <button type="button" class="btn-secondary-full" id="openChangelogBtn">
+            Ver novedades de la versión
+          </button>
+          <button type="button" class="btn-reload-full" id="reloadAppBtn">
+            ↻ Actualizar / Recargar app
+          </button>
+        </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Tutorial: Crear API Key -->
+  <div class="modal-backdrop" id="tutorialModal" aria-hidden="true">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:18px;">Tutorial: Crear API Key</strong>
+        <button type="button" id="closeTutorialBtn">✕</button>
+      </div>
+      <p style="font-size:13px;">
+        Sigue estos pasos para sacar tu propia API Key gratuita en <strong>Google AI Studio</strong> (toma menos de 1 minuto):
+      </p>
+      <ol class="tutorial-steps">
+        <li>
+          <strong>1. Abre Google AI Studio</strong> e inicia sesión con tu cuenta de Google.
+          <div style="margin-top:8px;">
+            <a class="link-btn primary" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="width:100%;">
+              Ir a Google AI Studio →
+            </a>
+          </div>
+        </li>
+        <li>2. Pulsa el botón <strong>«Crear clave de API»</strong> (<em>Create API key</em>).</li>
+        <li>3. En <strong>«Asigna un nombre a la clave»</strong>, escribe por ejemplo <em>Split Check</em> (o deja el nombre sugerido).</li>
+        <li>4. En <strong>«Elige un proyecto importado»</strong>, selecciona un proyecto existente o pulsa <strong>«+ Crear proyecto»</strong>.</li>
+        <li>5. Pulsa <strong>Crear clave</strong> y luego copia el código que empieza por <code>AIzaSy...</code>.</li>
+        <li class="highlight">
+          6. <strong>Vuelve aquí a Split Check</strong>, pega la clave en la caja de <strong>Gemini Vision</strong> y pulsa <strong>«Guardar API Key en este dispositivo»</strong>.
+        </li>
+      </ol>
+      <button type="button" class="primary" id="understoodTutorialBtn" style="width:100%;">Entendido</button>
+    </div>
+  </div>
+
+  <!-- Modal dedicado: Novedades de la versión -->
+  <div class="modal-backdrop" id="changelogModal" aria-hidden="true">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:18px;">Novedades de Split Check</strong>
+        <button type="button" id="closeChangelogBtn">✕</button>
+      </div>
+      <p style="font-size:13px;margin-bottom:10px;">Historial de versiones desde el inicio del proyecto:</p>
+      <ul class="version-list" id="versionHistoryList"></ul>
+      <button type="button" class="primary" id="understoodChangelogBtn" style="width:100%;margin-top:14px;">Entendido</button>
     </div>
   </div>
 
@@ -645,11 +780,11 @@
     /* =========================================
        Versión, Historial y Claves de Storage
        ========================================= */
-    const APP_VERSION = "v0.3";
+    const APP_VERSION = "0.5";
     const VERSION_HISTORY = [
       {
         version: "v0.1",
-        notes: "Base inicial: flujo de 7 pasos, ejemplo de Chili's Los Colobos, desglose automático x2/x3, swipe para borrar con Deshacer y resumen individual."
+        notes: "Base inicial: flujo de 7 pasos, ejemplo de Chili's Los Colobos (7 invitados, tax $10.70), desglose automático x2/x3, swipe para borrar con Deshacer y resumen individual."
       },
       {
         version: "v0.2",
@@ -658,6 +793,14 @@
       {
         version: "v0.3",
         notes: "Versión consolidada y verificada en canvas HTML lista para GitHub Pages."
+      },
+      {
+        version: "v0.4",
+        notes: "Apertura automática de Ajustes al subir foto sin API Key (pendingPhotoFile), botón Ver/Ocultar clave, modal Tutorial: Crear API Key y escaneo multimodal con gemini-2.5-flash."
+      },
+      {
+        version: "v0.5",
+        notes: "Sección Acerca de Split Check estilo La Compra con modal dedicado de novedades (v0.1–v0.5) y botón Actualizar / Recargar app con parámetro anti-caché."
       }
     ];
 
@@ -676,6 +819,8 @@
       taxTotal: 10.70,
       tipPercent: 18,
       photoName: "",
+      pendingPhotoFile: null,
+      scanning: false,
       items: [],
       assignments: {},
       lastDeleted: null
@@ -741,6 +886,87 @@
       showToast._t = setTimeout(function () {
         el.style.display = "none";
       }, undoFn ? 4000 : 2400);
+    }
+
+    function fileToBase64(file) {
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function () {
+          const res = String(reader.result || "");
+          const comma = res.indexOf(",");
+          resolve(comma !== -1 ? res.slice(comma + 1) : res);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function scanReceiptWithGemini(file) {
+      const apiKey = getSavedApiKey();
+      if (!apiKey) {
+        state.pendingPhotoFile = file;
+        state.photoName = file.name;
+        openSettingsModal(true);
+        showToast("Primero guarda tu API Key de Gemini para leer el recibo");
+        return;
+      }
+
+      state.scanning = true;
+      state.photoName = file.name;
+      render();
+
+      try {
+        const base64Data = await fileToBase64(file);
+        const mimeType = file.type || "image/jpeg";
+        const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+
+        const body = {
+          contents: [{
+            parts: [
+              {
+                text:
+                  "Analiza esta foto de recibo de restaurante y devuelve SOLO JSON válido con esta estructura: " +
+                  '{"guests": number|null, "tax": number, "items": [{"name": string, "qty": number, "total": number}]}. ' +
+                  "Si un ítem tiene cantidad mayor a 1, indica qty y el total de esa línea. Suma taxes estatales/municipales en tax."
+              },
+              { inline_data: { mime_type: mimeType, data: base64Data } }
+            ]
+          }],
+          generationConfig: { responseMimeType: "application/json" }
+        };
+
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+
+        const data = await resp.json();
+        const rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "{}";
+        const parsed = JSON.parse(rawText);
+
+        if (parsed.guests && Number(parsed.guests) > 0) {
+          state.peopleCount = Math.min(20, parseInt(parsed.guests, 10));
+          syncPeople();
+        }
+        state.taxTotal = Math.max(0, Number(parsed.tax) || 0);
+        const rawItems = Array.isArray(parsed.items)
+          ? parsed.items.map(function (it) {
+              const qty = Math.max(1, parseInt(it.qty, 10) || 1);
+              return { name: qty > 1 ? (qty + "x " + (it.name || "Ítem")) : (it.name || "Ítem"), total: Number(it.total) || 0 };
+            })
+          : [];
+        state.items = expandReceiptItems(rawItems);
+        state.assignments = {};
+        state.pendingPhotoFile = null;
+        showToast("Recibo leído y separado en unidades");
+      } catch (err) {
+        showToast("No se pudo leer el recibo: " + ((err && err.message) || err));
+      } finally {
+        state.scanning = false;
+        render();
+      }
     }
 
     /* =========================================
@@ -1052,8 +1278,8 @@
             "<p>Un solo botón para abrir cámara, fototeca o archivos desde el menú nativo de iOS.</p>" +
             '<div class="row">' +
               '<label class="upload-btn primary" style="flex:1;">' +
-                "Subir o tomar foto" +
-                '<input id="photoInput" type="file" accept="image/*" style="display:none;" />' +
+                (state.scanning ? "Leyendo recibo..." : "Subir o tomar foto") +
+                '<input id="photoInput" type="file" accept="image/*" style="display:none;" ' + (state.scanning ? "disabled" : "") + " />" +
               "</label>" +
               '<button type="button" class="soft" id="sampleBtn">Cargar ejemplo</button>' +
             "</div>" +
@@ -1081,9 +1307,16 @@
         document.getElementById("photoInput").addEventListener("change", function (e) {
           const f = e.target.files && e.target.files[0];
           if (!f) return;
-          state.photoName = f.name;
-          render();
-          showToast("Foto lista. Configura tu API Key en Ajustes.");
+          if (!getSavedApiKey()) {
+            state.pendingPhotoFile = f;
+            state.photoName = f.name;
+            e.target.value = "";
+            render();
+            openSettingsModal(true);
+            showToast("Agrega tu API Key de Gemini para escanear " + f.name);
+            return;
+          }
+          scanReceiptWithGemini(f);
         });
 
         app.querySelectorAll(".swipe-wrap").forEach(function (wrap) {
@@ -1303,7 +1536,7 @@
     function render() {
       const app = document.getElementById("app");
       try {
-        document.getElementById("stepCounter").textContent = "Paso " + state.step + " de 7 · DivideCuenta · " + APP_VERSION;
+        document.getElementById("stepCounter").textContent = "Paso " + state.step + " de 7 · DivideCuenta · v" + APP_VERSION;
         document.getElementById("progressBar").style.width = ((state.step / 7) * 100) + "%";
         document.getElementById("prevBtn").disabled = state.step === 1;
         document.getElementById("nextBtn").textContent = state.step === 7 ? "Finalizar" : "Siguiente";
@@ -1402,9 +1635,54 @@
       const key = getSavedApiKey();
       const statusEl = document.getElementById("apiKeyStatus");
       if (!statusEl) return;
-      statusEl.textContent = key
-        ? "API Key configurada (••••" + key.slice(-4) + ")"
-        : "Sin API Key configurada. Solo se usará el modo ejemplo/manual.";
+      statusEl.innerHTML = key
+        ? '<span style="color:var(--accent);font-weight:600;">✓ API Key guardada en este dispositivo</span> (••••' + escapeHtml(key.slice(-4)) + ")"
+        : "Sin API Key configurada. Sube una foto para abrir este panel o usa el ejemplo.";
+    }
+
+    function openSettingsModal(focusApi) {
+      const modal = document.getElementById("settingsModal");
+      const inp = document.getElementById("apiKeyInput");
+      inp.type = "password";
+      document.getElementById("toggleApiKeyBtn").textContent = "Ver";
+      inp.value = getSavedApiKey();
+      updateApiKeyStatus();
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      if (focusApi) {
+        document.getElementById("apiSectionCard").scrollIntoView({ behavior: "smooth", block: "center" });
+        setTimeout(function () { inp.focus(); }, 180);
+      }
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById("settingsModal");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    function openTutorialModal() {
+      const modal = document.getElementById("tutorialModal");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeTutorialModal() {
+      const modal = document.getElementById("tutorialModal");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    function openChangelogModal() {
+      const modal = document.getElementById("changelogModal");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeChangelogModal() {
+      const modal = document.getElementById("changelogModal");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
     }
 
     function initSettings() {
@@ -1417,24 +1695,45 @@
         return "<li><strong>" + escapeHtml(v.version) + "</strong>: " + escapeHtml(v.notes) + "</li>";
       }).join("");
 
-      const modal = document.getElementById("settingsModal");
+      const settingsModal = document.getElementById("settingsModal");
       document.getElementById("settingsBtn").addEventListener("click", function () {
-        document.getElementById("apiKeyInput").value = getSavedApiKey();
-        updateApiKeyStatus();
-        modal.classList.add("open");
-        modal.setAttribute("aria-hidden", "false");
+        openSettingsModal(false);
+      });
+      document.getElementById("closeSettingsBtn").addEventListener("click", closeSettingsModal);
+      settingsModal.addEventListener("click", function (e) {
+        if (e.target === settingsModal) closeSettingsModal();
       });
 
-      document.getElementById("closeSettingsBtn").addEventListener("click", function () {
-        modal.classList.remove("open");
-        modal.setAttribute("aria-hidden", "true");
+      const tutorialModal = document.getElementById("tutorialModal");
+      document.getElementById("openTutorialBtn").addEventListener("click", openTutorialModal);
+      document.getElementById("closeTutorialBtn").addEventListener("click", closeTutorialModal);
+      document.getElementById("understoodTutorialBtn").addEventListener("click", function () {
+        closeTutorialModal();
+        document.getElementById("apiKeyInput").focus();
+      });
+      tutorialModal.addEventListener("click", function (e) {
+        if (e.target === tutorialModal) closeTutorialModal();
       });
 
-      modal.addEventListener("click", function (e) {
-        if (e.target === modal) {
-          modal.classList.remove("open");
-          modal.setAttribute("aria-hidden", "true");
-        }
+      const changelogModal = document.getElementById("changelogModal");
+      document.getElementById("openChangelogBtn").addEventListener("click", openChangelogModal);
+      document.getElementById("closeChangelogBtn").addEventListener("click", closeChangelogModal);
+      document.getElementById("understoodChangelogBtn").addEventListener("click", closeChangelogModal);
+      changelogModal.addEventListener("click", function (e) {
+        if (e.target === changelogModal) closeChangelogModal();
+      });
+
+      document.getElementById("reloadAppBtn").addEventListener("click", function () {
+        const url = new URL(window.location.href);
+        url.searchParams.set("v", String(Date.now()));
+        window.location.href = url.toString();
+      });
+
+      document.getElementById("toggleApiKeyBtn").addEventListener("click", function () {
+        const inp = document.getElementById("apiKeyInput");
+        const isPass = inp.type === "password";
+        inp.type = isPass ? "text" : "password";
+        this.textContent = isPass ? "Ocultar" : "Ver";
       });
 
       document.querySelectorAll(".theme-swatch").forEach(function (btn) {
@@ -1452,7 +1751,14 @@
         }
         try { localStorage.setItem(SETTINGS_KEYS.apiKey, val); } catch (e) {}
         updateApiKeyStatus();
-        showToast("API Key guardada en este dispositivo");
+        closeSettingsModal();
+        if (state.pendingPhotoFile) {
+          const pending = state.pendingPhotoFile;
+          showToast("API Key guardada. Leyendo " + pending.name + "...");
+          scanReceiptWithGemini(pending);
+        } else {
+          showToast("API Key guardada en este dispositivo");
+        }
       });
 
       document.getElementById("clearApiKeyBtn").addEventListener("click", function () {
@@ -1475,6 +1781,7 @@
         state.items = [];
         state.assignments = {};
         state.photoName = "";
+        state.pendingPhotoFile = null;
         state.taxTotal = 0;
         state.lastDeleted = null;
         render();
